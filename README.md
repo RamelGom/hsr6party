@@ -1,7 +1,7 @@
 # 아집의 기묘한 여정 (붕괴: 스타레일 비공식 팬사이트)
 
 - `index.html` 편성 사이트
-- `admin.html` 관리자 설정 (GitHub 토큰으로 `stages.json` 저장)
+- `admin-luciell.html` 관리자 설정 (주소: /admin-luciell) (GitHub 토큰으로 `stages.json` 저장)
 - `stages.json` 스테이지·특별 캐릭터·밴 설정
 - `functions/api/build.js` 아이디 저장 API (Cloudflare Pages Functions + D1)
 - `img/` 캐릭터 아이콘 (HoYoverse 붕괴: 스타레일 게임 에셋, 비상업 팬 사이트용)
