@@ -57,7 +57,6 @@ h1{margin:0;font:400 clamp(30px,4.4vw,42px)/1.05 Jua,"Noto Sans KR",sans-serif;c
     <div class="seg" role="group" aria-label="다크 모드"><button id="dkOff" data-dk="0">끔</button><button id="dkOn" data-dk="1">켬</button></div>
    </div>
    <button class="btn" id="undo" title="Ctrl+Z">되돌리기</button>
-   <button class="btn" id="openOv">한눈에 보기</button>
    <button class="btn" id="openOwn">보유 캐릭터</button>
    <button class="btn" id="clear">전체 비우기</button>
    <button class="btn main" id="save">저장</button>
@@ -222,7 +221,10 @@ html.dk .shh b{color:#9fd3f7}
 </style>
 <div class="wide build" id="vBuild" role="tabpanel" aria-labelledby="tbBuild">
  <div class="spx" id="spxB" style="grid-column:1/-1"></div>
+ <div class="lcol">
  <section class="board" id="board" aria-label="파티 편성"></section>
+ <button id="openOv" class="ovbtn"><span class="ovic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>파티 한번에 보기</button>
+ </div>
  <div id="shBg" class="shbg"></div>
  <aside class="roster" aria-label="캐릭터 목록">
   <div class="shh"><span class="grab"></span><b id="shT">캐릭터 고르기</b><button class="btn" id="shX">완료</button></div>
@@ -495,6 +497,14 @@ body.adm #dAdm .box.wide{margin:0 auto;max-height:none;width:min(860px,100%)}
  </div>
 </div>
 <style>
+.lcol{display:grid;gap:12px;align-content:start}
+.ovbtn{width:100%;min-height:56px;display:flex;align-items:center;justify-content:center;gap:12px;border-radius:20px;border:2px dashed #9fd0f2;background:linear-gradient(135deg,#ffffff,#e9f6ff);color:#2f78ab;font:400 19px/1 Jua,"Noto Sans KR",sans-serif;box-shadow:var(--sh);transition:transform .15s,border-color .15s}
+.ovbtn:hover{transform:translateY(-2px);border-color:#5fb4ea}
+.ovic{display:grid;grid-template-columns:repeat(2,9px);gap:3px}
+.ovic i{width:9px;height:6px;border-radius:2px;background:#7cc8f4}
+.ovic i:nth-child(2n){background:#ff9db5}
+html.dk .ovbtn{background:linear-gradient(135deg,#18253a,#1b2f4a);border-color:#3b6a96;color:#9fd3f7}
+@media (max-width:899px){.ovbtn{border-style:solid;background:linear-gradient(135deg,#7cc8f4,#4fa7e3);color:#fff;border-color:transparent}.ovbtn .ovic i{background:#fff}.ovbtn .ovic i:nth-child(2n){background:#ffd6e1}}
 .ovw{position:fixed;inset:0;z-index:30;display:none;background:linear-gradient(180deg,#dff1fd,#eef7fd 40%,#f6f1ff);overflow:auto;padding:max(14px,env(safe-area-inset-top)) 12px 14px}
 html.dk .ovw{background:linear-gradient(180deg,#132339,#0f1826 50%,#1a1630)}
 .ovw.open{display:block}
