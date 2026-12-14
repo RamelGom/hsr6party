@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>스타레일 6파티 편성기 · 관리자</title>
+<title>아집의 기묘한 여정 · 관리자</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -42,8 +42,9 @@ h1{margin:0;font:400 clamp(30px,4.4vw,42px)/1.05 Jua,"Noto Sans KR",sans-serif;c
 <header>
  <div class="wrap top">
   <div>
-   <h1>스타레일 6파티 편성기</h1>
-   <p class="sub" id="sub">파티 6개를 짜고, 12개 스테이지에 어느 파티를 보낼지 정하세요.</p>
+   <h1>아집의 기묘한 여정</h1>
+   <p class="fan">유저가 만든 비공식 팬사이트 · 붕괴: 스타레일 파티 편성 도구</p>
+   <p class="sub" id="sub" hidden></p>
   </div>
   <div class="acts">
    <div class="opt">개척자
@@ -205,7 +206,7 @@ h1{margin:0;font:400 clamp(30px,4.4vw,42px)/1.05 Jua,"Noto Sans KR",sans-serif;c
   <div class="chips" id="fSp"></div>
   <div class="gridwrap">
    <div class="grid" id="grid"></div>
-   <p class="note">캐릭터 아이콘은 HoYoverse 붕괴: 스타레일 게임 에셋이며 비상업 팬 도구로만 사용합니다. 목록은 공개 데이터 기준이라 최신 캐릭터는 아직 없을 수 있어요.</p>
+   <p class="note">목록은 공개 데이터 기준이라 최신 캐릭터는 아직 없을 수 있어요.</p>
   </div>
  </aside>
 </div>
@@ -659,7 +660,7 @@ $("vStage").addEventListener("click",e=>{const pk=e.target.closest("[data-pk]");
  if(A[SS]!==v&&BOSS.includes(SS)){const bj=BOSS.find(j=>j!==SS&&A[j]===v);if(bj!==undefined){toast(`${pname(v-1)}은(는) 이미 보스 스테이지 ${SL[bj]}에 있어요 · 10~12번은 같은 파티를 두 번 넣을 수 없어요`);return}}
  if(A[SS]!==v){const used=A.map((x,j)=>x===v&&j!==SS&&!(BR.includes(SS)&&BR.includes(j))?SL[j]:0).filter(Boolean);if(used.length>=2){toast(`${pname(v-1)}은(는) 이미 스테이지 ${used.join("·")}에 배정됐어요 (최대 2곳)`);return}}
  snap();A[SS]=A[SS]===v?0:v;if(A[SS]&&BR.includes(SS))A[SS===6?7:6]=0;all();return}const n=e.target.closest("[data-n],[data-o]");if(!n)return;SS=+(n.dataset.n??n.dataset.o);drawMap()});
-function view(v){if(MODE==="admin")v="admin";const ad=v==="admin";document.body.classList.toggle("adm",ad);$("sub").textContent=ad?"관리자 설정 · 주기마다 스테이지 약점·추천 파티·보스를 정해요.":"파티 6개를 짜고, 12개 스테이지에 어느 파티를 보낼지 정하세요.";
+function view(v){if(MODE==="admin")v="admin";const ad=v==="admin";document.body.classList.toggle("adm",ad);$("sub").textContent=ad?"관리자 설정 · 주기마다 스테이지 약점·추천 파티·보스를 정해요.":"";$("sub").hidden=!ad;
  if(ad){if(typeof edLoad==="function"&&ED===null)edLoad();return}
  const st=v==="stages";$("vBuild").hidden=st;$("vStage").hidden=!st;$("tbBuild").setAttribute("aria-selected",!st);$("tbStage").setAttribute("aria-selected",st);
  if(location.hash!=="#"+v)try{history.replaceState(null,"","#"+v)}catch(e){}}
@@ -865,5 +866,17 @@ const loadCfg=async()=>{try{const r=await fetch("stages.json?t="+Date.now(),{cac
 loadCfg();
 }
 </script>
+<style>
+.fan{display:inline-block;margin:10px 0 0;font-size:12.5px;font-weight:500;color:#3d7fb0;background:#ffffffb0;border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+html.dk .fan{background:#18253acc;color:#9fd3f7}
+body.adm .fan{display:none}
+.foot{border-top:1px solid var(--line);margin-top:10px;padding:22px 16px 34px;text-align:center;font-size:12.5px;line-height:1.7;color:var(--mute)}
+.foot b{color:var(--ink);font-weight:500}
+</style>
+<footer class="foot">
+ <b>아집의 기묘한 여정</b>은 붕괴: 스타레일 유저가 만든 <b>비공식 팬사이트</b>이며, HoYoverse와 관련이 없어요.<br>
+ 게임 이름, 캐릭터 이미지 등 게임 자료의 권리는 HoYoverse에 있고, 이 사이트는 비상업적 용도로만 운영돼요.<br>
+ 이벤트·스테이지 정보는 개발 중 자료일 수 있으니 실제 게임 내용을 기준으로 확인해 주세요.
+</footer>
 </body>
 </html>
