@@ -149,6 +149,14 @@ h1{margin:0;font:400 clamp(30px,4.4vw,42px)/1.05 Jua,"Noto Sans KR",sans-serif;c
 .slot .card .pic{border-radius:14px}
 .slot .el,.slot .pa{width:18px;height:18px}
 .empty{color:var(--mute);padding:30px 0}
+.frb{position:absolute;top:3px;right:3px;z-index:3;background:linear-gradient(135deg,#b89cf5,#8a6ae0);color:#fff;font:700 11px/1 "Noto Sans KR",sans-serif;border-radius:999px;padding:4px 7px;border:2px solid #fff;box-shadow:0 2px 6px rgba(120,90,200,.35)}
+.slot.frs{border-color:#a98cf0!important;box-shadow:0 0 0 3px #a98cf033}
+.frn{display:block;font-size:10px;color:#8a6ae0;font-weight:700}
+.frinfo{margin:4px 2px 2px;font-size:12.5px;color:#7a5fd0;background:#f1ecff;border-radius:12px;padding:7px 10px}
+html.dk .frinfo{background:#2a2350;color:#c4b4ff}
+#ownSeg [data-ov="fr"][aria-pressed=true]{background:linear-gradient(135deg,#b89cf5,#8a6ae0)}
+.ovc span.fr{box-shadow:inset 0 0 0 3px #a98cf0}
+.ovc span.fr::before{content:"친구";position:absolute;right:2px;top:2px;font:700 8.5px/1 "Noto Sans KR",sans-serif;color:#fff;background:#8a6ae0;border-radius:6px;padding:2px 3px;z-index:1}
 .shh,.shbg{display:none}
 @media (max-width:899px){
  .roster{position:fixed;left:0;right:0;bottom:0;z-index:20;height:80vh;height:80dvh;max-height:none;border-radius:24px 24px 0 0;transform:translateY(105%);transition:transform .25s ease;box-shadow:0 -10px 30px rgba(40,80,120,.25);padding-bottom:env(safe-area-inset-bottom)}
@@ -229,11 +237,12 @@ html.dk .shh b{color:#9fd3f7}
   <div class="shh"><span class="grab"></span><b id="shT">캐릭터 고르기</b><button class="btn" id="shX">완료</button></div>
   <div class="rh">
    <h2>캐릭터</h2><span class="cnt" id="cnt"></span>
-   <div class="seg" id="ownSeg" role="group" aria-label="보유 여부"><button data-ov="own">보유중</button><button data-ov="not">미보유</button></div>
+   <div class="seg" id="ownSeg" role="group" aria-label="보유 여부"><button data-ov="own">보유중</button><button data-ov="not">미보유</button><button data-ov="fr">친구</button></div>
    <input id="q" type="search" placeholder="이름 검색" aria-label="이름 검색">
   </div>
   <div class="chips" id="fPa"></div>
   <div class="chips" id="fSp"></div>
+  <p class="frinfo" id="frInfo" hidden></p>
   <div class="gridwrap">
    <div class="grid" id="grid"></div>
    <p class="note">목록은 공개 데이터 기준이라 최신 캐릭터는 아직 없을 수 있어요.</p>
@@ -385,7 +394,7 @@ html.dk .shh b{color:#9fd3f7}
    <p>이 코드를 복사해 두면 ‘불러오기’에서 코드로 되살릴 수 있어요.</p>
    <textarea id="code" readonly></textarea>
    <div class="msg" id="sMsg"></div>
-   <div class="row"><button class="btn main" id="copy">코드 복사</button></div>
+   <div class="row"><button class="btn" data-close>닫기</button><button class="btn main" id="copy">코드 복사</button></div>
   </details>
  </div>
 </div>
@@ -401,7 +410,7 @@ html.dk .shh b{color:#9fd3f7}
   <details class="cdet" id="cdL"><summary>코드로 불러오기</summary>
    <textarea id="inCode" placeholder="HSR3-..."></textarea>
    <div class="msg err" id="lMsg"></div>
-   <div class="row"><button class="btn main" id="load">코드로 불러오기</button></div>
+   <div class="row"><button class="btn" data-close>취소</button><button class="btn main" id="load">코드로 불러오기</button></div>
   </details>
  </div>
 </div>
@@ -610,7 +619,8 @@ let A=Array(NS).fill(0),NM=Array(6).fill("");
 const pname=i=>NM[i]||`파티 ${i+1}`;
 /* 보유 캐릭터: ORDER 순서의 비트로 코드에 저장. 새 캐릭터는 ORDER 끝에만 추가할 것 */
 const ORDER=RAW.map(r=>r[0]);
-let OFF=new Set(),ov="own";
+let OFF=new Set(),ov="own",FR=-1;
+const isFr=(i,j)=>FR===i*S+j;
 const owned=id=>!OFF.has(id);
 const SPK=[["lucky","lk","행운","행운의 동행자","이번 주기 도전에서 비교적 강력한 버프를 받아요."],["free","fr","자유","자유로운 동행자","특수 규칙에 맞지 않아도 편성할 수 있고, 규칙의 영향을 받지 않아요."],["trial","tr","체험","체험 캐릭터","매 도전마다 제공돼요. 없는 캐릭터여도 편성할 수 있어요."]];
 const inSp=(k,id)=>CFG[k].includes(id);
@@ -634,10 +644,11 @@ const clean=d=>{const o={cycle:String(d&&d.cycle||"").slice(0,40),period:String(
    tags:Array.isArray(x.tags)?x.tags.map(t=>String(t).slice(0,16)).filter(Boolean).slice(0,8):[],boss:String(x.boss||"").slice(0,120),note:String(x.note||"").slice(0,300)})}
  return o};
 const f={q:"",el:new Set(),pa:new Set(),r:0,g:"f",sp:""};
-try{const s=JSON.parse(localStorage.getItem("hsr6")||"null");if(s){if(Array.isArray(s.OFF))OFF=new Set(s.OFF.filter(x=>BY[x]));else if(Array.isArray(s.OWN)&&s.OWN.length){const o=new Set(s.OWN);OFF=new Set(ORDER.filter(x=>!o.has(x)))}if(s.ov==="not")ov="not";if(Array.isArray(s.NM))NM=Array.from({length:6},(_,i)=>String(s.NM[i]||"").slice(0,12));if(Array.isArray(s.A)&&s.A.length===NS)A=s.A.map(v=>v>=0&&v<=N?v:0);if(Array.isArray(s.P)&&s.P.length===N)P=s.P.map(a=>a.map(x=>BY[x]?x:0));f.g=s.g||"f"}}catch(e){}
-const keep=()=>{try{localStorage.setItem("hsr6",JSON.stringify({P,A,NM,OFF:[...OFF],ov,limit,g:f.g}))}catch(e){}};
-const snap=()=>{hist.push(JSON.stringify({P,A}));if(hist.length>80)hist.shift()};
-const uses=()=>{const u={};P.flat().forEach(id=>{if(id)u[id]=(u[id]||0)+1});return u};
+try{const s=JSON.parse(localStorage.getItem("hsr6")||"null");if(s){if(Number.isInteger(s.FR)&&s.FR>=0&&s.FR<24)FR=s.FR;if(Array.isArray(s.OFF))OFF=new Set(s.OFF.filter(x=>BY[x]));else if(Array.isArray(s.OWN)&&s.OWN.length){const o=new Set(s.OWN);OFF=new Set(ORDER.filter(x=>!o.has(x)))}if(s.ov==="not")ov="not";if(Array.isArray(s.NM))NM=Array.from({length:6},(_,i)=>String(s.NM[i]||"").slice(0,12));if(Array.isArray(s.A)&&s.A.length===NS)A=s.A.map(v=>v>=0&&v<=N?v:0);if(Array.isArray(s.P)&&s.P.length===N)P=s.P.map(a=>a.map(x=>BY[x]?x:0));f.g=s.g||"f"}}catch(e){}
+const keep=()=>{try{localStorage.setItem("hsr6",JSON.stringify({P,A,NM,OFF:[...OFF],ov,FR,limit,g:f.g}))}catch(e){}};
+const snap=()=>{hist.push(JSON.stringify({P,A,FR}));if(hist.length>80)hist.shift()};
+const uses=()=>{const u={};P.flat().forEach((id,k)=>{if(id&&k!==FR)u[id]=(u[id]||0)+1});return u};
+const frId=()=>FR>=0?P[Math.floor(FR/S)][FR%S]:0;
 const toast=t=>{const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),1800)};
 
 const card=(c,badge)=>`<div class="pic r${c.r}${inSp("lucky",c.id)?" lkb":""}"><img class="c" src="img/${c.id}.webp" alt="" loading="lazy"><img class="el" src="img/e_${c.e}.webp" alt="${EL[c.e]}"><img class="pa" src="img/p_${c.p}.webp" alt="${PATH[c.p]}">${spTags(c.id)?`<span class="sp">${spTags(c.id)}</span>`:""}${badge||""}</div><div class="n">${esc(c.n)}${c.tb?(c.g==="m"?" (남)":" (여)"):""}</div>`;
@@ -696,7 +707,8 @@ function drawBoard(){
   const k=pt.filter(Boolean).length;
   return `<div class="party"><div class="ph"><b><i class="dot" style="background:${PC[i]}"></i><input class="pnm" data-nm="${i}" value="${esc(NM[i])}" placeholder="파티 ${i+1}" maxlength="12" aria-label="파티 ${i+1} 이름" title="눌러서 이름 바꾸기"></b><span>${k}/4</span><button data-cp="${i}">비우기</button></div>${(()=>{const nb=pt.filter(id=>id&&isBan(id)).length;const h=st(i)+(nb?`<b class="spc bn">밴 캐릭터 ${nb}명 · 빼 주세요</b>`:"")+SPK.map(([key,c,t])=>{const n=pt.filter(id=>id&&spOn(key,id)).length;return n?`<b class="spc ${c}">${t} ${n}</b>`:""}).join("");return h?`<div class="psp">${h}</div>`:""})()}<div class="slots">${pt.map((id,j)=>{
    const c=BY[id],on=sel&&sel[0]===i&&sel[1]===j?" sel":"";
-   return c?`<div class="slot full${on}${isBan(id)?" banned":""}" role="button" tabindex="0" draggable="true" data-s="${i}-${j}" aria-label="파티 ${i+1} ${j+1}번 ${esc(c.n)}"><div class="card">${card(c,isBan(id)?`<span class="bnb">밴</span>`:"")}</div><button class="x" data-rm="${i}-${j}" aria-label="빼기">×</button></div>`
+   const fr=isFr(i,j);
+   return c?`<div class="slot full${on}${isBan(id)?" banned":""}${fr?" frs":""}" role="button" tabindex="0" draggable="true" data-s="${i}-${j}" aria-label="파티 ${i+1} ${j+1}번 ${esc(c.n)}${fr?" (친구)":""}"><div class="card">${card(c,isBan(id)?`<span class="bnb">밴</span>`:fr?`<span class="frb">친구</span>`:"").replace('<div class="n">',`<div class="n">`).replace(/(<div class="n">)(.*?)(<\/div>)$/,(m,a,b,c2)=>a+b+(fr?'<small class="frn">(친구)</small>':"")+c2)}</div><button class="x" data-rm="${i}-${j}" aria-label="빼기">×</button></div>`
     :`<div class="slot${on}" role="button" tabindex="0" data-s="${i}-${j}" aria-label="파티 ${i+1} ${j+1}번 빈 슬롯"><div class="ps">+</div><div class="pn"></div></div>`}).join("")}</div></div>`}).join("");
 }
 function drawDk(){const on=document.documentElement.classList.contains("dk");$("dkOn").setAttribute("aria-pressed",on);$("dkOff").setAttribute("aria-pressed",!on)}
@@ -725,13 +737,14 @@ const oSel=()=>{const q=$("oq").value.trim().toLowerCase();return C.filter(c=>!q
 $("oAll").addEventListener("click",()=>{oSel().forEach(c=>OFF.delete(c.id));drawOwn();keep()});
 $("oNone").addEventListener("click",()=>{oSel().forEach(c=>OFF.add(c.id));drawOwn();keep()});
 $("dOwn").addEventListener("click",e=>{if(e.target===$("dOwn")||e.target.closest("[data-close]")){drawGrid();keep()}});
-$("ownSeg").addEventListener("click",e=>{const b=e.target.closest("[data-ov]");if(!b)return;ov=b.dataset.ov;drawGrid();keep()});
+$("ownSeg").addEventListener("click",e=>{const b=e.target.closest("[data-ov]");if(!b)return;ov=b.dataset.ov;drawGrid();keep();if(document.body.classList.contains("sheet"))shTitle()});
 function drawGrid(){drawOwnBtn();
  const u=uses(),q=f.q.trim().toLowerCase();
- const list=C.filter(c=>(ov==="own"?usable(c.id):!usable(c.id))&&(!f.sp||inSp(f.sp,c.id))&&(!c.tb||c.g===f.g)&&(!f.el.size||f.el.has(c.e))&&(!f.pa.size||f.pa.has(c.p))&&(!f.r||c.r===f.r)&&(!q||c.n.toLowerCase().includes(q)))
+ const list=C.filter(c=>(ov==="fr"?!isBan(c.id):ov==="own"?usable(c.id):!usable(c.id))&&(!f.sp||inSp(f.sp,c.id))&&(!c.tb||c.g===f.g)&&(!f.el.size||f.el.has(c.e))&&(!f.pa.size||f.pa.has(c.p))&&(!f.r||c.r===f.r)&&(!q||c.n.toLowerCase().includes(q)))
   .sort(sortC);
  $("cnt").textContent=`${list.length}명`;
- $("grid").innerHTML=list.length?list.map(c=>{const n=u[c.id]||0;const bn=isBan(c.id);return `<button class="card${n?" used":""}${bn?" ban":""}" draggable="${!n&&!bn}" data-c="${c.id}" aria-label="${esc(c.n)}${bn?", 밴":n?`, ${n}회 사용 중`:""}">${card(c,bn?`<span class="bnb">밴</span>`:n?`<span class="badge">✓</span>`:"")}</button>`}).join(""):`<p class="empty">${ov==="not"&&!OFF.size?"미보유 캐릭터가 없어요. 상단 ‘보유 캐릭터’에서 없는 캐릭터를 꺼 주세요.":"조건에 맞는 캐릭터가 없어요."}</p>`;
+ const fid=frId();$("frInfo").hidden=ov!=="fr";$("frInfo").textContent=fid?`친구 캐릭터는 하나만 데려올 수 있어요 · 지금 친구: ${BY[fid].n} (다른 캐릭터를 고르면 바뀌어요)`:"친구 캐릭터는 하나만 데려올 수 있어요. 고른 자리에 친구로 들어가요.";
+ $("grid").innerHTML=list.length?list.map(c=>{const n=ov==="fr"?(c.id===fid?1:0):(u[c.id]||0);const bn=isBan(c.id);return `<button class="card${n?" used":""}${bn?" ban":""}" draggable="${!n&&!bn}" data-c="${c.id}" aria-label="${esc(c.n)}${bn?", 밴":n?`, ${n}회 사용 중`:""}">${card(c,bn?`<span class="bnb">밴</span>`:n?(ov==="fr"?`<span class="frb">친구</span>`:`<span class="badge">✓</span>`):"")}</button>`}).join(""):`<p class="empty">${ov==="not"&&!OFF.size?"미보유 캐릭터가 없어요. 상단 ‘보유 캐릭터’에서 없는 캐릭터를 꺼 주세요.":"조건에 맞는 캐릭터가 없어요."}</p>`;
 }
 const all=()=>{drawSpx();drawSp();drawMap();drawBoard();drawGrid();keep()};
 $("vStage").addEventListener("change",e=>{const t=e.target.closest("[data-a]");if(!t)return;snap();A[+t.dataset.a]=+t.value;all()});
@@ -754,12 +767,20 @@ function place(id,i,j){
  if(isBan(id)){toast(`${BY[id].n}은(는) 이번 주기 밴 캐릭터라 편성할 수 없어요`);return}
  if(u[id]){toast("이미 편성된 캐릭터예요");return}
  if(P[i].includes(id)){toast("같은 파티에 이미 있어요");return}
- snap();P[i][j]=id;
+ snap();P[i][j]=id;if(isFr(i,j))FR=-1;
  const nx=next(i,j);sel=nx;all();
+}
+function placeFr(id,i,j){
+ if(isBan(id)){toast(`${BY[id].n}은(는) 밴 캐릭터라 친구로도 데려올 수 없어요`);return}
+ if(P[i].some((x,jj)=>x===id&&jj!==j)){toast("같은 파티에 이미 있어요");return}
+ snap();let msg="";
+ if(FR>=0&&!isFr(i,j)){const a=Math.floor(FR/S),b=FR%S;msg=`친구는 하나만 데려올 수 있어서 ${BY[P[a][b]]?.n||""}을(를) 뺐어요`;P[a][b]=0}
+ P[i][j]=id;FR=i*S+j;sel=next(i,j);all();toast(msg||`${BY[id].n}을(를) 친구로 데려왔어요`);
+ if(document.body.classList.contains("sheet")){ov="own";drawGrid();if(!sel)closeSh();else shTitle()}
 }
 function next(i,j){for(let k=i*S+j+1;k<N*S;k++){const a=Math.floor(k/S),b=k%S;if(!P[a][b])return[a,b]}for(let k=0;k<N*S;k++){const a=Math.floor(k/S),b=k%S;if(!P[a][b])return[a,b]}return null}
 const mob=()=>matchMedia("(max-width:899px)").matches;
-function shTitle(){$("shT").textContent=sel?`${pname(sel[0])} · ${sel[1]+1}번 자리`:"빈 자리가 없어요"}
+function shTitle(){$("shT").textContent=sel?`${pname(sel[0])} · ${sel[1]+1}번 자리${ov==="fr"?" (친구)":""}`:"빈 자리가 없어요"}
 function openSh(){shTitle();document.body.classList.add("sheet")}
 function closeSh(){document.body.classList.remove("sheet")}
 $("shX").addEventListener("click",closeSh);$("shBg").addEventListener("click",closeSh);
@@ -767,12 +788,13 @@ function drawOvw(){
  $("ovCy").textContent=[CFG.cycle,CFG.period].filter(Boolean).join(" · ");
  $("ovl").innerHTML=P.map((pt,i)=>{const l=A.map((v,k)=>v===i+1?SL[k]:0).filter(Boolean);
   return `<div class="ovp"><div class="ovn"><b><i class="dot" style="background:${PC[i]}"></i>${esc(pname(i))}</b><small>${l.length?`스테이지 <em>${l.join("·")}</em>`:"배정 안 함"}</small></div>
-  <div class="ovc">${pt.map(id=>{const c=BY[id];return c?`<span class="f${inSp("lucky",id)?" lk":""}"><img src="img/${id}.webp" alt="${esc(c.n)}"></span>`:`<span></span>`}).join("")}</div></div>`}).join("");
+  <div class="ovc">${pt.map(id=>{const c=BY[id];return c?`<span class="f${inSp("lucky",id)?" lk":""}${FR===i*S+pt.indexOf(id)?" fr":""}"><img src="img/${id}.webp" alt="${esc(c.n)}"></span>`:`<span></span>`}).join("")}</div></div>`}).join("");
 }
 $("openOv").addEventListener("click",()=>{drawOvw();$("ovw").classList.add("open")});
 $("ovX").addEventListener("click",()=>$("ovw").classList.remove("open"));
 $("ovw").addEventListener("click",e=>{if(e.target===$("ovw"))$("ovw").classList.remove("open")});
 function pick(id){
+ if(ov==="fr"){let t=sel||next(-1,S-1);if(!t){toast("빈 슬롯이 없어요");return}placeFr(id,t[0],t[1]);return}
  let t=sel&&!P[sel[0]][sel[1]]?sel:sel;
  if(!t)t=next(-1,S-1);
  if(!t){toast("빈 슬롯이 없어요");return}
@@ -783,9 +805,9 @@ function pick(id){
 $("grid").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b)pick(+b.dataset.c)});
 $("board").addEventListener("click",e=>{
  const rm=e.target.closest("[data-rm]");
- if(rm){const[i,j]=rm.dataset.rm.split("-").map(Number);snap();P[i][j]=0;sel=[i,j];all();return}
+ if(rm){const[i,j]=rm.dataset.rm.split("-").map(Number);snap();P[i][j]=0;if(isFr(i,j))FR=-1;sel=[i,j];all();return}
  const cp=e.target.closest("[data-cp]");
- if(cp){const i=+cp.dataset.cp;if(P[i].some(Boolean)){snap();P[i]=Array(S).fill(0);sel=[i,0];all()}return}
+ if(cp){const i=+cp.dataset.cp;if(P[i].some(Boolean)){snap();P[i]=Array(S).fill(0);if(FR>=0&&Math.floor(FR/S)===i)FR=-1;sel=[i,0];all()}return}
  const s=e.target.closest("[data-s]");
  if(s){const[i,j]=s.dataset.s.split("-").map(Number);if(mob()){sel=[i,j];drawBoard();openSh();return}sel=sel&&sel[0]===i&&sel[1]===j?null:[i,j];drawBoard()}
 });
@@ -806,10 +828,10 @@ $("board").addEventListener("drop",e=>{const s=e.target.closest("[data-s]");if(!
  if(drag.from){const[a,b]=drag.from;if(a===i&&b===j)return;
   const other=P[i][j];
   if(a!==i&&((P[i].includes(drag.id)&&P[i][j]!==drag.id)||(other&&P[a].includes(other)&&P[a][b]!==other))){toast("같은 파티에 이미 있어요");return}
-  snap();P[i][j]=drag.id;P[a][b]=other;sel=null;all()}
- else place(drag.id,i,j)});
+  snap();P[i][j]=drag.id;P[a][b]=other;const fa=a*S+b,fb=i*S+j;if(FR===fa)FR=fb;else if(FR===fb)FR=other?fa:-1;sel=null;all()}
+ else if(ov==="fr")placeFr(drag.id,i,j);else place(drag.id,i,j)});
 $("grid").addEventListener("dragover",e=>{if(drag&&drag.from)e.preventDefault()});
-$("grid").addEventListener("drop",e=>{if(drag&&drag.from){e.preventDefault();const[a,b]=drag.from;snap();P[a][b]=0;all()}});
+$("grid").addEventListener("drop",e=>{if(drag&&drag.from){e.preventDefault();const[a,b]=drag.from;snap();P[a][b]=0;if(isFr(a,b))FR=-1;all()}});
 
 $("q").addEventListener("input",e=>{f.q=e.target.value;drawGrid()});
 document.querySelector(".roster").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const d=b.dataset;
@@ -821,7 +843,7 @@ document.querySelector(".roster").addEventListener("click",e=>{const b=e.target.
  if(d.reset!==undefined){f.el.clear();f.pa.clear();f.r=0;f.q="";$("q").value=""}
  drawChips();drawGrid()});
 
-const undo=()=>{if(!hist.length){toast("되돌릴 작업이 없어요");return}const h=JSON.parse(hist.pop());P=h.P;A=h.A;sel=null;all()};
+const undo=()=>{if(!hist.length){toast("되돌릴 작업이 없어요");return}const h=JSON.parse(hist.pop());P=h.P;A=h.A;FR=h.FR??-1;sel=null;all()};
 $("undo").addEventListener("click",undo);
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&!/TEXTAREA|INPUT/.test(e.target.tagName)){e.preventDefault();undo()}
  if(e.key==="Escape"){document.querySelectorAll(".dlg.open,.ovw.open").forEach(d=>d.classList.remove("open"))}});
@@ -829,7 +851,7 @@ document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 const open=id=>{$(id).classList.add("open");const t=$(id).querySelector("textarea,button.main");t&&t.focus()};
 document.querySelectorAll(".dlg").forEach(d=>d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-close]"))d.classList.remove("open")}));
 $("clear").addEventListener("click",()=>open("dClr"));
-$("clrOk").addEventListener("click",()=>{snap();P=Array.from({length:N},()=>Array(S).fill(0));A=Array(NS).fill(0);sel=[0,0];all();$("dClr").classList.remove("open")});
+$("clrOk").addEventListener("click",()=>{snap();P=Array.from({length:N},()=>Array(S).fill(0));A=Array(NS).fill(0);FR=-1;sel=[0,0];all();$("dClr").classList.remove("open")});
 
 /* 코드: HSR2-(사용제한 1자리)(스테이지 배정 12자리 0~6)(슬롯 × base36 3자리, 빈칸 000, 뒤쪽 빈 파티 생략). HSR1은 배정 없이 읽음 */
 function encode(){
@@ -840,7 +862,9 @@ function encode(){
  let ow="";
  if(OFF.size){const by=new Uint8Array(Math.ceil(ORDER.length/8));ORDER.forEach((id,i)=>{if(OFF.has(id))by[i>>3]|=1<<(i&7)});ow="~"+b64(by)}
  /* 뒤에 붙는 부분: .이름 .~미보유비트 (없으면 생략; ~ 없는 비트는 예전 형식 = 보유) */
- return `HSR3-${limit}${A.join("")}${body}`+(nm||ow?"."+nm:"")+(ow?"."+ow:"");
+ const fr=FR>=0&&frId()?"f"+FR.toString(36):"";
+ const tail=[nm,ow,fr];while(tail.length&&!tail[tail.length-1])tail.pop();
+ return [`HSR3-${limit}${A.join("")}${body}`,...tail].join(".");
 }
 function decode(str){
  const raw=str.replace(/\s+/g,""),parts=raw.split("."),dot=raw.indexOf(".");let nn=Array(6).fill(""),no=null;
@@ -855,7 +879,8 @@ function decode(str){
  if(ids.length>N*S)throw new Error("코드가 너무 길어요");
  const np=Array.from({length:N},()=>Array(S).fill(0));let miss=0;
  ids.forEach((id,k)=>{if(!id)return;if(BY[id])np[Math.floor(k/S)][k%S]=id;else miss++});
- return{np,na,nn,no,lim:+m[1],miss};
+ let nf=-1;if(parts[3]&&/^f[0-9a-n]$/.test(parts[3]))nf=parseInt(parts[3].slice(1),36);
+ return{np,na,nn,no,nf,lim:+m[1],miss};
 }
 /* 아이디 저장: 실제 사이트(Cloudflare)의 /api/build 가 있을 때만. 없으면 코드 방식만 보여줌 */
 let apiOK=null;const lastId=()=>{try{return localStorage.getItem("hsr6_id")||""}catch(e){return ""}};
@@ -884,7 +909,7 @@ $("idLoad").addEventListener("click",async()=>{
  m.className="msg";m.textContent="불러오는 중…";
  try{const r=await fetch("api/build?id="+encodeURIComponent(id),{cache:"no-store"});const j=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(j.error||"불러오지 못했어요");
-  const{np,na,nn,no,miss}=decode(j.code);snap();P=np;A=na;NM=nn;OFF=no||new Set();sel=null;all();
+  const{np,na,nn,no,nf,miss}=decode(j.code);snap();P=np;A=na;NM=nn;OFF=no||new Set();FR=nf;sel=null;all();
   $("dLoad").classList.remove("open");toast(`‘${j.name||id}’의 편성을 불러왔어요`+(miss?` (알 수 없는 캐릭터 ${miss}명 제외)`:""))}
  catch(e){m.className="msg err";m.textContent=e.message}});
 $("lId").addEventListener("keydown",e=>{if(e.key==="Enter")$("idLoad").click()});
@@ -893,7 +918,7 @@ $("copy").addEventListener("click",async()=>{const t=$("code");
  catch(e){t.focus();t.select();$("sMsg").textContent="선택해 두었어요. Ctrl+C(길게 눌러 복사)로 복사하세요."}});
 $("openLoad").addEventListener("click",async()=>{$("lMsg").textContent="";$("lMsg2").textContent="";$("inCode").value="";$("lId").value="";await prepIdUI();open("dLoad");(apiOK?$("lId"):$("inCode")).focus()});
 $("load").addEventListener("click",()=>{
- try{const{np,na,nn,no,lim,miss}=decode($("inCode").value);snap();P=np;A=na;NM=nn;OFF=no||new Set();sel=null;all();
+ try{const{np,na,nn,no,nf,lim,miss}=decode($("inCode").value);snap();P=np;A=na;NM=nn;OFF=no||new Set();FR=nf;sel=null;all();
   $("dLoad").classList.remove("open");toast(miss?`불러왔어요 (알 수 없는 캐릭터 ${miss}명 제외)`:"불러왔어요")}
  catch(e){$("lMsg").textContent=e.message}});
 
