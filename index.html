@@ -149,6 +149,29 @@ h1{margin:0;font:400 clamp(30px,4.4vw,42px)/1.05 Jua,"Noto Sans KR",sans-serif;c
 .slot .card .pic{border-radius:14px}
 .slot .el,.slot .pa{width:18px;height:18px}
 .empty{color:var(--mute);padding:30px 0}
+.shh,.shbg{display:none}
+@media (max-width:899px){
+ .roster{position:fixed;left:0;right:0;bottom:0;z-index:20;height:80vh;height:80dvh;max-height:none;border-radius:24px 24px 0 0;transform:translateY(105%);transition:transform .25s ease;box-shadow:0 -10px 30px rgba(40,80,120,.25);padding-bottom:env(safe-area-inset-bottom)}
+ body.sheet .roster{transform:none}
+ body.sheet{overflow:hidden}
+ .shbg{position:fixed;inset:0;background:rgba(20,40,70,.35);z-index:19}
+ body.sheet .shbg{display:block}
+ .shh{display:flex;align-items:center;gap:10px;position:relative;padding:8px 2px 10px}
+ .shh .grab{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:44px;height:5px;border-radius:3px;background:var(--line)}
+ .shh b{flex:1;font:400 18px/1.2 Jua,"Noto Sans KR",sans-serif;color:#3a6f9c}
+ .shh .btn{min-height:38px;padding:0 16px}
+ .rh h2{display:none}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:7px}
+ .grid .card{padding:3px;border-radius:14px}
+ .grid .card .pic{border-radius:11px}
+ .grid .card .n{font-size:10.5px;min-height:2.6em;padding:4px 0 1px}
+ .grid .el{width:16px;height:16px}.grid .pa{width:16px;height:16px;padding:2px}
+ .grid .badge{min-width:20px;height:20px;font-size:11px;line-height:16px}
+ .grid .sp i{font-size:9px;padding:2px 4px}
+ .grid .bnb{font-size:10px;padding:3px 6px}
+}
+html.dk .shh b{color:#9fd3f7}
+
 .sp{position:absolute;left:3px;bottom:3px;display:flex;flex-direction:column;gap:2px;align-items:flex-start;z-index:2}
 .sp i{font:700 10.5px/1 "Noto Sans KR",sans-serif;font-style:normal;color:#fff;border-radius:999px;padding:3px 6px;box-shadow:0 1px 4px rgba(0,0,0,.25);border:1.5px solid #fff}
 .sp .lk{background:linear-gradient(135deg,#ffc94d,#f39a1f)}
@@ -198,7 +221,9 @@ h1{margin:0;font:400 clamp(30px,4.4vw,42px)/1.05 Jua,"Noto Sans KR",sans-serif;c
 <div class="wide build" id="vBuild" role="tabpanel" aria-labelledby="tbBuild">
  <div class="spx" id="spxB" style="grid-column:1/-1"></div>
  <section class="board" id="board" aria-label="파티 편성"></section>
+ <div id="shBg" class="shbg"></div>
  <aside class="roster" aria-label="캐릭터 목록">
+  <div class="shh"><span class="grab"></span><b id="shT">캐릭터 고르기</b><button class="btn" id="shX">완료</button></div>
   <div class="rh">
    <h2>캐릭터</h2><span class="cnt" id="cnt"></span>
    <div class="seg" id="ownSeg" role="group" aria-label="보유 여부"><button data-ov="own">보유중</button><button data-ov="not">미보유</button></div>
@@ -689,11 +714,17 @@ function place(id,i,j){
  const nx=next(i,j);sel=nx;all();
 }
 function next(i,j){for(let k=i*S+j+1;k<N*S;k++){const a=Math.floor(k/S),b=k%S;if(!P[a][b])return[a,b]}for(let k=0;k<N*S;k++){const a=Math.floor(k/S),b=k%S;if(!P[a][b])return[a,b]}return null}
+const mob=()=>matchMedia("(max-width:899px)").matches;
+function shTitle(){$("shT").textContent=sel?`${pname(sel[0])} · ${sel[1]+1}번 자리`:"빈 자리가 없어요"}
+function openSh(){shTitle();document.body.classList.add("sheet")}
+function closeSh(){document.body.classList.remove("sheet")}
+$("shX").addEventListener("click",closeSh);$("shBg").addEventListener("click",closeSh);
 function pick(id){
  let t=sel&&!P[sel[0]][sel[1]]?sel:sel;
  if(!t)t=next(-1,S-1);
  if(!t){toast("빈 슬롯이 없어요");return}
  place(id,t[0],t[1]);
+ if(document.body.classList.contains("sheet")){if(!sel)closeSh();else shTitle()}
 }
 
 $("grid").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b)pick(+b.dataset.c)});
@@ -703,7 +734,7 @@ $("board").addEventListener("click",e=>{
  const cp=e.target.closest("[data-cp]");
  if(cp){const i=+cp.dataset.cp;if(P[i].some(Boolean)){snap();P[i]=Array(S).fill(0);sel=[i,0];all()}return}
  const s=e.target.closest("[data-s]");
- if(s){const[i,j]=s.dataset.s.split("-").map(Number);sel=sel&&sel[0]===i&&sel[1]===j?null:[i,j];drawBoard()}
+ if(s){const[i,j]=s.dataset.s.split("-").map(Number);if(mob()){sel=[i,j];drawBoard();openSh();return}sel=sel&&sel[0]===i&&sel[1]===j?null:[i,j];drawBoard()}
 });
 $("board").addEventListener("input",e=>{const t=e.target.closest("[data-nm]");if(!t)return;NM[+t.dataset.nm]=t.value.trim().slice(0,12);keep()});
 $("board").addEventListener("change",e=>{if(e.target.closest("[data-nm]"))drawMap()});
