@@ -236,6 +236,7 @@ html.dk .shh b{color:#9fd3f7}
  <div id="shBg" class="shbg"></div>
  <aside class="roster" aria-label="캐릭터 목록">
   <div class="shh"><span class="grab"></span><b id="shT">캐릭터 고르기</b><button class="btn" id="shX">완료</button></div>
+  <div class="shp" id="shP"></div>
   <div class="rh">
    <h2>캐릭터</h2><span class="cnt" id="cnt"></span>
    <div class="seg" id="ownSeg" role="group" aria-label="보유 여부"><button data-ov="own">보유중</button><button data-ov="not">미보유</button><button data-ov="fr">친구</button></div>
@@ -782,7 +783,12 @@ function placeFr(id,i,j){
 }
 function next(i,j){for(let k=i*S+j+1;k<N*S;k++){const a=Math.floor(k/S),b=k%S;if(!P[a][b])return[a,b]}for(let k=0;k<N*S;k++){const a=Math.floor(k/S),b=k%S;if(!P[a][b])return[a,b]}return null}
 const mob=()=>matchMedia("(max-width:899px)").matches;
-function shTitle(){$("shT").textContent=sel?`${pname(sel[0])} · ${sel[1]+1}번 자리${ov==="fr"?" (친구)":""}`:"빈 자리가 없어요"}
+function shTitle(){$("shT").textContent=sel?`${pname(sel[0])} · ${sel[1]+1}번 자리${ov==="fr"?" (친구)":""}`:"빈 자리가 없어요";
+ if(!sel){$("shP").innerHTML="";return}const i=sel[0];
+ $("shP").innerHTML=P[i].map((id,j)=>{const c=BY[id],on=sel[1]===j,fr=isFr(i,j);return `<div class="shs${on?" on":""}${c?" full":""}${fr?" frs":""}" data-ss="${j}" role="button" tabindex="0" aria-label="${j+1}번 자리${c?" "+esc(c.n):" 비어 있음"}">${c?`<img src="img/${id}.webp" alt=""><button class="sx" data-sx="${j}" aria-label="빼기">×</button>${fr?`<i>친구</i>`:""}`:`<em>${j+1}</em>`}</div>`}).join("")}
+$("shP").addEventListener("click",e=>{if(!sel)return;const i=sel[0];const x=e.target.closest("[data-sx]");
+ if(x){const j=+x.dataset.sx;snap();P[i][j]=0;if(isFr(i,j))FR=-1;sel=[i,j];all();shTitle();return}
+ const t=e.target.closest("[data-ss]");if(t){sel=[i,+t.dataset.ss];drawBoard();shTitle()}});
 function openSh(){shTitle();document.body.classList.add("sheet")}
 function closeSh(){document.body.classList.remove("sheet")}
 $("shX").addEventListener("click",closeSh);$("shBg").addEventListener("click",closeSh);
@@ -1065,6 +1071,27 @@ body.adm .fan{display:none}
  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
  .tabs button{min-height:44px;font-size:18px;padding:0}
  header{padding-bottom:14px}
+}
+@media (max-width:899px){
+ #fPa,.rh .cnt{display:none}
+ #fSp{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#fSp::-webkit-scrollbar{display:none}
+ #fSp .chip{flex:0 0 auto;min-height:32px;font-size:12.5px;padding:0 12px}
+ .shp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px;padding:8px;border-radius:16px;background:#f1f8fe;border:1px solid var(--line)}
+ html.dk .shp{background:#132036}
+ .shs{position:relative;aspect-ratio:1;border-radius:12px;border:2px dashed #b9dbf2;display:grid;place-items:center;overflow:hidden;background:#fff}
+ html.dk .shs{background:#18253a;border-color:#2c4566}
+ .shs em{font:400 18px/1 Jua,sans-serif;font-style:normal;color:#9cc3e0}
+ .shs.full{border-style:solid;border-color:transparent}
+ .shs img{width:100%;height:100%;object-fit:cover}
+ .shs.on{border:3px solid #4fa7e3;box-shadow:0 0 0 3px #4fa7e333}
+ .shs.on em{color:#4fa7e3}
+ .shs.frs{border-color:#a98cf0}
+ .shs i{position:absolute;left:3px;bottom:3px;font:700 9px/1 "Noto Sans KR",sans-serif;font-style:normal;color:#fff;background:#8a6ae0;border-radius:6px;padding:2px 4px}
+ .sx{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;background:rgba(30,50,80,.6);color:#fff;font-size:14px;line-height:20px;border:0;padding:0}
+ .rh{margin-bottom:6px;flex-wrap:nowrap;gap:6px}
+ .rh #q{flex:1 1 90px;min-width:0;min-height:38px;font-size:15px;padding:0 12px}
+ #ownSeg button{padding:0 9px;font-size:13px;min-height:34px}
+ .shp{grid-template-columns:repeat(4,62px);justify-content:center;gap:10px;padding:8px}
 }
 </style>
 </body>
