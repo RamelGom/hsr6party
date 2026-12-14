@@ -648,7 +648,7 @@ const f={q:"",el:new Set(),pa:new Set(),r:0,g:"f",sp:""};
 try{const s=JSON.parse(localStorage.getItem("hsr6")||"null");if(s){if(Number.isInteger(s.FR)&&s.FR>=0&&s.FR<24)FR=s.FR;if(Array.isArray(s.OFF))OFF=new Set(s.OFF.filter(x=>BY[x]));else if(Array.isArray(s.OWN)&&s.OWN.length){const o=new Set(s.OWN);OFF=new Set(ORDER.filter(x=>!o.has(x)))}if(s.ov==="not")ov="not";if(Array.isArray(s.NM))NM=Array.from({length:6},(_,i)=>String(s.NM[i]||"").slice(0,12));if(Array.isArray(s.A)&&s.A.length===NS)A=s.A.map(v=>v>=0&&v<=N?v:0);if(Array.isArray(s.P)&&s.P.length===N)P=s.P.map(a=>a.map(x=>BY[x]?x:0));f.g=s.g||"f"}}catch(e){}
 const keep=()=>{try{localStorage.setItem("hsr6",JSON.stringify({P,A,NM,OFF:[...OFF],ov,FR,limit,g:f.g}))}catch(e){}};
 const snap=()=>{hist.push(JSON.stringify({P,A,FR}));if(hist.length>80)hist.shift()};
-const uses=()=>{const u={};P.flat().forEach((id,k)=>{if(id&&k!==FR)u[id]=(u[id]||0)+1});return u};
+const uses=()=>{const u={};P.flat().forEach(id=>{if(id)u[id]=(u[id]||0)+1});return u};
 const frId=()=>FR>=0?P[Math.floor(FR/S)][FR%S]:0;
 const toast=t=>{const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),1800)};
 
@@ -745,7 +745,7 @@ function drawGrid(){drawOwnBtn();
   .sort(sortC);
  $("cnt").textContent=`${list.length}명`;
  const fid=frId();$("frInfo").hidden=ov!=="fr";$("frInfo").textContent=fid?`친구 캐릭터는 하나만 데려올 수 있어요 · 지금 친구: ${BY[fid].n} (다른 캐릭터를 고르면 바뀌어요)`:"친구 캐릭터는 하나만 데려올 수 있어요. 고른 자리에 친구로 들어가요.";
- $("grid").innerHTML=list.length?list.map(c=>{const n=ov==="fr"?(c.id===fid?1:0):(u[c.id]||0);const bn=isBan(c.id);return `<button class="card${n?" used":""}${bn?" ban":""}" draggable="${!n&&!bn}" data-c="${c.id}" aria-label="${esc(c.n)}${bn?", 밴":n?`, ${n}회 사용 중`:""}">${card(c,bn?`<span class="bnb">밴</span>`:n?(ov==="fr"?`<span class="frb">친구</span>`:`<span class="badge">✓</span>`):"")}</button>`}).join(""):`<p class="empty">${ov==="not"&&!OFF.size?"미보유 캐릭터가 없어요. 상단 ‘보유 캐릭터’에서 없는 캐릭터를 꺼 주세요.":"조건에 맞는 캐릭터가 없어요."}</p>`;
+ $("grid").innerHTML=list.length?list.map(c=>{const n=u[c.id]||0;const bn=isBan(c.id);return `<button class="card${n?" used":""}${bn?" ban":""}" draggable="${!n&&!bn}" data-c="${c.id}" aria-label="${esc(c.n)}${bn?", 밴":n?`, ${n}회 사용 중`:""}">${card(c,bn?`<span class="bnb">밴</span>`:n?(c.id===fid?`<span class="frb">친구</span>`:`<span class="badge">✓</span>`):"")}</button>`}).join(""):`<p class="empty">${ov==="not"&&!OFF.size?"미보유 캐릭터가 없어요. 상단 ‘보유 캐릭터’에서 없는 캐릭터를 꺼 주세요.":"조건에 맞는 캐릭터가 없어요."}</p>`;
 }
 const all=()=>{drawSpx();drawSp();drawMap();drawBoard();drawGrid();keep()};
 $("vStage").addEventListener("change",e=>{const t=e.target.closest("[data-a]");if(!t)return;snap();A[+t.dataset.a]=+t.value;all()});
@@ -773,7 +773,8 @@ function place(id,i,j){
 }
 function placeFr(id,i,j){
  if(isBan(id)){toast(`${BY[id].n}은(는) 밴 캐릭터라 친구로도 데려올 수 없어요`);return}
- if(P[i].some((x,jj)=>x===id&&jj!==j)){toast("같은 파티에 이미 있어요");return}
+ const used=P.flat().some((x,k)=>x===id&&k!==i*S+j&&k!==FR);
+ if(used){toast("이미 편성된 캐릭터라 친구로 데려올 수 없어요");return}
  snap();let msg="";
  if(FR>=0&&!isFr(i,j)){const a=Math.floor(FR/S),b=FR%S;msg=`친구는 하나만 데려올 수 있어서 ${BY[P[a][b]]?.n||""}을(를) 뺐어요`;P[a][b]=0}
  P[i][j]=id;FR=i*S+j;sel=next(i,j);all();toast(msg||`${BY[id].n}을(를) 친구로 데려왔어요`);
