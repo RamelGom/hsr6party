@@ -1,0 +1,135 @@
+{
+ "cycle": "첫 회차",
+ "period": "",
+ "updated": "2026-12-15T00:00:00+09:00",
+ "trial": [
+  1408,
+  1014,
+  1222,
+  1309
+ ],
+ "lucky": [
+  1510,
+  1407,
+  1401,
+  1222,
+  1221,
+  1212,
+  1204,
+  1101,
+  1211,
+  1215
+ ],
+ "free": [
+  1506,
+  1504,
+  1315,
+  1317
+ ],
+ "stages": [
+  {
+   "type": "normal",
+   "name": "",
+   "weak": [],
+   "tags": [],
+   "boss": "",
+   "note": ""
+  },
+  {
+   "type": "normal",
+   "name": "",
+   "weak": [],
+   "tags": [],
+   "boss": "",
+   "note": ""
+  },
+  {
+   "type": "elite",
+   "name": "",
+   "weak": [],
+   "tags": [],
+   "boss": "",
+   "note": ""
+  },
+  {
+   "type": "normal",
+   "name": "",
+   "weak": [],
+   "tags": [],
+   "boss": "",
+   "note": ""
+  },
+  {
+   "type": "elite",
+   "name": "",
+   "weak": [],
+   "tags": [],
+   "boss": "",
+   "note": ""
+  },
+  {
+   "type": "normal",
+   "name": "",
+   "weak": [],
+   "tags": [],
+   "boss": "",
+   "note": ""
+  },
+  {
+   "type": "elite",
+   "name": "",
+   "weak": [],
+   "tags": [],
+   "boss": "",
+   "note": ""
+  },
+  {
+   "type": "elite",
+   "name": "",
+   "weak": [],
+   "tags": [],
+   "boss": "",
+   "note": ""
+  },
+  {
+   "type": "elite",
+   "name": "",
+   "weak": [],
+   "tags": [],
+   "boss": "",
+   "note": ""
+  },
+  {
+   "type": "elite",
+   "name": "",
+   "weak": [],
+   "tags": [],
+   "boss": "",
+   "note": ""
+  },
+  {
+   "type": "boss",
+   "name": "",
+   "weak": [],
+   "tags": [],
+   "boss": "",
+   "note": ""
+  },
+  {
+   "type": "boss",
+   "name": "",
+   "weak": [],
+   "tags": [],
+   "boss": "",
+   "note": ""
+  },
+  {
+   "type": "boss",
+   "name": "",
+   "weak": [],
+   "tags": [],
+   "boss": "",
+   "note": ""
+  }
+ ]
+}
