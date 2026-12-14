@@ -397,6 +397,12 @@ body.adm #dAdm .box.wide{margin:0 auto;max-height:none;width:min(860px,100%)}
 .addrow{display:flex;gap:6px}
 .addrow input{flex:1}
 .addrow .btn{min-height:44px}
+.aq{display:grid;gap:6px;margin:4px 0}
+.aq>span{font-size:12.5px;color:var(--mute)}
+.aq .chip img{width:24px;height:24px}
+.aq .chip.part{border-style:dashed;border-color:var(--sky)}
+#aSpQuick .chips img[src^="img/e_"]{background:none;filter:drop-shadow(0 1px 1.5px rgba(40,70,100,.55))}
+#aSpQuick .chip img[src^="img/p_"]{background:#4f84b3!important;padding:3px!important;filter:none!important;border-radius:50%}
 .adm .chip img{background:none;padding:1px;filter:drop-shadow(0 1px 1.5px rgba(40,70,100,.55))}
 </style>
 <div class="dlg" id="dAdm" role="dialog" aria-modal="true" aria-labelledby="tA">
@@ -412,6 +418,7 @@ body.adm #dAdm .box.wide{margin:0 auto;max-height:none;width:min(860px,100%)}
   </div>
   <div class="f"><span>이번 주기 특별 캐릭터 · 밴</span>
    <div class="seg" id="aSpSeg" role="group" aria-label="특별 캐릭터 종류" style="align-self:start"></div>
+   <div id="aSpQuick" class="aq"></div>
    <input id="aSpQ" type="search" placeholder="이름 검색" aria-label="특별 캐릭터 이름 검색">
    <div class="ogrid" id="aSpGrid" style="max-height:300px"></div></div>
   <div class="f" style="margin-bottom:6px"><span>스테이지별 설정</span></div>
@@ -807,11 +814,20 @@ let ED=null,cur=0;
 let spCur="trial";
 function edSp(){
  $("aSpSeg").innerHTML=[...SPK,["ban","bn","밴"]].map(([k,c,t])=>`<button data-spk="${k}" aria-pressed="${spCur===k}">${t} ${ED[k].length}${k==="trial"?"/4":""}</button>`).join("");
+ const grp=(t,v)=>C.filter(c=>t==="e"?c.e===v:c.p===v).map(c=>c.id),full=ids=>ids.every(id=>ED[spCur].includes(id)),some=ids=>ids.some(id=>ED[spCur].includes(id));
+ const chip=(t,k,v,img)=>{const g=grp(t,k),f=full(g),sm=!f&&some(g);return `<button class="chip${f?" on":""}${sm?" part":""}" data-qt="${t}" data-qk="${k}" aria-pressed="${f}" title="${v} ${g.length}명 ${f?"모두 빼기":"모두 넣기"}"><img src="img/${img}" alt="">${v}</button>`};
+ $("aSpQuick").hidden=spCur==="trial";
+ $("aSpQuick").innerHTML=`<span>속성으로 한번에</span><div class="chips">${Object.entries(EL).map(([k,v])=>chip("e",k,v,`e_${k}.webp`)).join("")}</div><span>운명의 길로 한번에</span><div class="chips">${Object.entries(PATH).map(([k,v])=>chip("p",k,v,`p_${k}.webp`)).join("")}</div><button class="btn" id="aSpClr" style="min-height:38px;justify-self:start">이 목록 전부 비우기</button>`;
  const q=$("aSpQ").value.trim().toLowerCase(),L=ED[spCur];
  $("aSpGrid").innerHTML=C.filter(c=>!q||c.n.toLowerCase().includes(q)).sort(sortC).map(c=>`<button class="oc${L.includes(c.id)?" on":""}" data-spc="${c.id}" aria-pressed="${L.includes(c.id)}"><div class="pic r${c.r}"><img class="c" src="img/${c.id}.webp" alt="" loading="lazy"></div><span>${esc(c.n)}${c.tb?(c.g==="m"?" (남)":" (여)"):""}</span></button>`).join("");
 }
 $("aSpSeg").addEventListener("click",e=>{const b=e.target.closest("[data-spk]");if(b){spCur=b.dataset.spk;edSp()}});
 $("aSpQ").addEventListener("input",edSp);
+$("aSpQuick").addEventListener("click",e=>{const b=e.target.closest("[data-qt]");
+ if(e.target.closest("#aSpClr")){ED[spCur]=[];edDirty=true;edSp();return}
+ if(!b)return;const t=b.dataset.qt,k=b.dataset.qk,g=C.filter(c=>t==="e"?c.e===k:c.p===k).map(c=>c.id),L=ED[spCur];
+ if(g.every(id=>L.includes(id)))ED[spCur]=L.filter(id=>!g.includes(id));else g.forEach(id=>{if(!L.includes(id))L.push(id)});
+ edDirty=true;edSp();toast(`${t==="e"?EL[k]:PATH[k]} ${g.length}명 ${b.getAttribute("aria-pressed")==="true"?"뺐어요":"넣었어요"}`)});
 $("aSpGrid").addEventListener("click",e=>{const b=e.target.closest("[data-spc]");if(!b)return;const id=+b.dataset.spc,L=ED[spCur];
  if(L.includes(id))L.splice(L.indexOf(id),1);else{if(spCur==="trial"&&L.length>=4){toast("체험 캐릭터는 4명까지예요");return}L.push(id)}edDirty=true;edSp()});
 function edDraw(){edSp();
