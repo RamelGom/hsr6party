@@ -497,7 +497,7 @@ body.adm #dAdm .box.wide{margin:0 auto;max-height:none;width:min(860px,100%)}
 <div class="dlg" id="dOwn" role="dialog" aria-modal="true" aria-labelledby="tO">
  <div class="box own">
   <h3 id="tO">보유 캐릭터 설정</h3>
-  <p>처음엔 모두 보유로 체크돼 있어요. 없는 캐릭터만 눌러서 체크를 끄세요. 캐릭터 창의 ‘보유중 | 미보유’로 골라 볼 수 있고, 저장 코드에도 함께 들어가요.</p>
+  <p>처음엔 모두 보유로 체크돼 있어요. 없는 캐릭터만 눌러서 체크를 끄세요.</p>
   <div class="orow"><input id="oq" type="search" placeholder="이름 검색" aria-label="보유 캐릭터 이름 검색"><b id="oCnt"></b>
    <button class="btn" id="oAll">전체 선택</button><button class="btn" id="oNone">전체 해제</button></div>
   <div class="ogrid" id="ogrid"></div>
@@ -533,7 +533,7 @@ html.dk .ovn b{color:#8cc8f2}
 .ovc{display:grid;grid-template-columns:repeat(4,58px);gap:5px}
 .ovc span{position:relative;width:58px;height:58px;border-radius:12px;overflow:hidden;background:#f5fbff;border:2px dashed #cfe5f4}
 html.dk .ovc span{background:#132036;border-color:#2c4566}
-.ovc span.f{border:0}
+.ovc span.ff{border:0}
 .ovc span.lk{box-shadow:inset 0 0 0 3px #ffc94d}
 .ovc img{width:100%;height:100%;object-fit:cover;display:block}
 .ovc span.lk::after{content:"행운";position:absolute;left:2px;bottom:2px;font:700 8.5px/1 "Noto Sans KR",sans-serif;color:#fff;background:#f3a52a;border-radius:6px;padding:2px 3px}
@@ -726,8 +726,8 @@ const sortC=(a,b)=>b.r-a.r||(REL[b.id]||0)-(REL[a.id]||0)||b.id-a.id;
 function drawOwnBtn(){document.querySelectorAll("#ownSeg [data-ov]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ov===ov));const vis=C.filter(c=>!c.tb||c.g===f.g),n=vis.filter(c=>usable(c.id)).length;document.querySelector('#ownSeg [data-ov="own"]').textContent=`보유중 ${n}`;document.querySelector('#ownSeg [data-ov="not"]').textContent=`미보유 ${vis.length-n}`}
 function drawOwn(){
  const q=$("oq").value.trim().toLowerCase();
- $("oCnt").textContent=`보유 ${C.length-OFF.size}/${C.length}`;
- $("ogrid").innerHTML=C.filter(c=>!q||c.n.toLowerCase().includes(q)).sort(sortC).map(c=>`<button class="oc${owned(c.id)?" on":""}" data-ow="${c.id}" aria-pressed="${owned(c.id)}"><div class="pic r${c.r}"><img class="c" src="img/${c.id}.webp" alt="" loading="lazy"></div><span>${esc(c.n)}${c.tb?(c.g==="m"?" (남)":" (여)"):""}</span></button>`).join("");
+ const V=C.filter(c=>!c.tb||c.g===f.g);$("oCnt").textContent=`보유 ${V.filter(c=>owned(c.id)).length}/${V.length}`;
+ $("ogrid").innerHTML=V.filter(c=>!q||c.n.toLowerCase().includes(q)).sort(sortC).map(c=>`<button class="oc${owned(c.id)?" on":""}" data-ow="${c.id}" aria-pressed="${owned(c.id)}"><div class="pic r${c.r}"><img class="c" src="img/${c.id}.webp" alt="" loading="lazy"></div><span>${esc(c.n)}${c.tb?(c.g==="m"?" (남)":" (여)"):""}</span></button>`).join("");
 }
 $("openOwn").addEventListener("click",()=>{$("oq").value="";drawOwn();open("dOwn")});
 $("ogrid").addEventListener("click",e=>{const b=e.target.closest("[data-ow]");if(!b)return;const id=+b.dataset.ow;OFF.has(id)?OFF.delete(id):OFF.add(id);
@@ -777,7 +777,7 @@ function placeFr(id,i,j){
  snap();let msg="";
  if(FR>=0&&!isFr(i,j)){const a=Math.floor(FR/S),b=FR%S;msg=`친구는 하나만 데려올 수 있어서 ${BY[P[a][b]]?.n||""}을(를) 뺐어요`;P[a][b]=0}
  P[i][j]=id;FR=i*S+j;sel=next(i,j);all();toast(msg||`${BY[id].n}을(를) 친구로 데려왔어요`);
- if(document.body.classList.contains("sheet")){ov="own";drawGrid();if(!sel)closeSh();else shTitle()}
+ if(document.body.classList.contains("sheet")){ov="own";drawGrid();afterPick(i,j)}
 }
 function next(i,j){for(let k=i*S+j+1;k<N*S;k++){const a=Math.floor(k/S),b=k%S;if(!P[a][b])return[a,b]}for(let k=0;k<N*S;k++){const a=Math.floor(k/S),b=k%S;if(!P[a][b])return[a,b]}return null}
 const mob=()=>matchMedia("(max-width:899px)").matches;
@@ -789,7 +789,7 @@ function drawOvw(){
  $("ovCy").textContent=[CFG.cycle,CFG.period].filter(Boolean).join(" · ");
  $("ovl").innerHTML=P.map((pt,i)=>{const l=A.map((v,k)=>v===i+1?SL[k]:0).filter(Boolean);
   return `<div class="ovp"><div class="ovn"><b><i class="dot" style="background:${PC[i]}"></i>${esc(pname(i))}</b><small>${l.length?`스테이지 <em>${l.join("·")}</em>`:"배정 안 함"}</small></div>
-  <div class="ovc">${pt.map(id=>{const c=BY[id];return c?`<span class="f${inSp("lucky",id)?" lk":""}${FR===i*S+pt.indexOf(id)?" fr":""}"><img src="img/${id}.webp" alt="${esc(c.n)}"></span>`:`<span></span>`}).join("")}</div></div>`}).join("");
+  <div class="ovc">${pt.map(id=>{const c=BY[id];return c?`<span class="ff${inSp("lucky",id)?" lk":""}${FR===i*S+pt.indexOf(id)?" fr":""}"><img src="img/${id}.webp" alt="${esc(c.n)}"></span>`:`<span></span>`}).join("")}</div></div>`}).join("");
 }
 $("openOv").addEventListener("click",()=>{drawOvw();$("ovw").classList.add("open")});
 $("ovX").addEventListener("click",()=>$("ovw").classList.remove("open"));
@@ -800,8 +800,10 @@ function pick(id){
  if(!t)t=next(-1,S-1);
  if(!t){toast("빈 슬롯이 없어요");return}
  place(id,t[0],t[1]);
- if(document.body.classList.contains("sheet")){if(!sel)closeSh();else shTitle()}
+ if(P[t[0]][t[1]]===id)afterPick(t[0],t[1]);
 }
+function nextIn(i,j){for(let k=1;k<S;k++){const jj=(j+k)%S;if(!P[i][jj])return[i,jj]}return null}
+function afterPick(i,j){if(!document.body.classList.contains("sheet"))return;const nx=nextIn(i,j);if(nx){sel=nx;drawBoard();shTitle()}else{sel=null;drawBoard();closeSh();toast(`${pname(i)} 완성!`)}}
 
 $("grid").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b)pick(+b.dataset.c)});
 $("board").addEventListener("click",e=>{
@@ -1011,5 +1013,58 @@ body.adm .fan{display:none}
  게임 이름, 캐릭터 이미지 등 게임 자료의 권리는 HoYoverse에 있고, 이 사이트는 비상업적 용도로만 운영돼요.<br>
  이벤트·스테이지 정보는 개발 중 자료일 수 있으니 실제 게임 내용을 기준으로 확인해 주세요.
 </footer>
+<style id="mob">
+@media (max-width:899px){
+ .spx{grid-template-columns:1fr;gap:8px}
+ .spg{padding:10px 12px;border-radius:16px}
+ .spg h4{font-size:16px}
+ .spg p{display:none}
+ .spa{flex-wrap:nowrap;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:none}
+ .spa::-webkit-scrollbar{display:none}
+ .spa span{flex:0 0 40px;width:40px;height:40px;border-radius:10px}
+ .mapin{zoom:.68}
+ .mapin .nd .lb{font-size:19px}
+ .mapbox::after{content:"← 옆으로 밀어서 전체 보기 →";position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:11.5px;color:#6f8fae;pointer-events:none}
+ .mapsc{padding-bottom:26px}
+ .pane{padding:14px;border-radius:20px}
+ .pane h3{font-size:22px}
+ .pk{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .pkc{padding:8px;border-radius:16px;gap:6px}
+ .pkh b{font-size:15px}
+ .pkc .mini{gap:4px;margin-top:6px}
+ .pkc .mini .card{padding:2px;border-radius:10px}
+ .pkc .mini .card .n,.pkc .mini .card .el,.pkc .mini .card .pa,.pkc .mini .sp{display:none}
+ .pkc .mini .card .pic{border-radius:8px}
+ .pkc .mini .blank{border-radius:10px;aspect-ratio:1}
+ .ovr{min-height:42px;padding:6px 10px;border-radius:14px}
+ .ov{gap:6px!important}
+ .box{padding:20px;border-radius:24px}
+ .box.own{height:calc(100dvh - 24px);max-height:none;padding:16px 14px}
+ .box.own h3{font-size:20px}
+ .box.own > p{font-size:12px;margin:4px 0 8px}
+ .orow{gap:6px}.orow input{min-height:40px;flex-basis:100%}
+ .orow .btn{min-height:34px;padding:0 12px;font-size:13px}
+ .ogrid{grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:5px}
+ .oc{padding:2px;border-radius:12px;font-size:10px;border-width:2px}
+ .oc .pic{border-radius:9px}
+ .oc span{min-height:2.4em;padding:2px 0 0;line-height:1.2}
+ .oc.on::after{width:18px;height:18px;font-size:10px;line-height:14px;top:1px;right:1px}
+ .oc .el,.oc .pa{display:none}
+ #shBg{touch-action:none}
+}
+@media (max-width:600px){
+ .top{padding-block:14px 10px;gap:10px}
+ h1{font-size:25px}
+ .fan{font-size:11px;padding:3px 10px;margin-top:6px}
+ .acts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:100%}
+ .acts .opt{grid-column:span 3;font-size:12.5px;gap:6px}
+ .acts .opt .seg{flex:1;display:flex}.acts .opt .seg button{flex:1;min-height:36px;padding:0}
+ .acts .btn{grid-column:span 2;min-height:38px;padding:0 4px;font-size:13px;white-space:nowrap}
+ .acts #save,.acts #openLoad{grid-column:span 3}
+ .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .tabs button{min-height:44px;font-size:18px;padding:0}
+ header{padding-bottom:14px}
+}
+</style>
 </body>
 </html>
