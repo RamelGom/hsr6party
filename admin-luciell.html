@@ -189,6 +189,7 @@ html.dk .shh b{color:#9fd3f7}
 .sp .lk{background:linear-gradient(135deg,#ffc94d,#f39a1f)}
 .sp .fr{background:linear-gradient(135deg,#5fd8b6,#25a98a)}
 .sp .tr{background:linear-gradient(135deg,#7cc8f4,#3f97dc)}
+.sp .upc{background:linear-gradient(135deg,#a0aec4,#6b7a96)}
 .pic.lkb{box-shadow:inset 0 0 0 3px #ffc94d}
 .card .pic.lkb{outline:2px solid #ffd36e;outline-offset:1px}
 .slot .sp i,.mini .sp i{font-size:9.5px;padding:2px 5px}
@@ -636,7 +637,7 @@ const inSp=(k,id)=>CFG[k].includes(id);
 const isBan=id=>CFG.ban.includes(id)&&!CFG.free.includes(id);
 const usable=id=>owned(id)||inSp("trial",id);
 const spOn=(k,id)=>inSp(k,id)&&!(k==="trial"&&owned(id));
-const spTags=id=>SPK.filter(([k])=>spOn(k,id)).map(([k,c,t])=>`<i class="${c}">${t}</i>`).join("");
+const spTags=id=>(UP.has(id)?`<i class="upc">예정</i>`:"")+SPK.filter(([k])=>spOn(k,id)).map(([k,c,t])=>`<i class="${c}">${t}</i>`).join("");
 const TYPES={normal:"일반",elite:"정예",boss:"보스"};
 const PRESET=["하이퍼캐리","추가 공격","지속 피해","격파","슈퍼 격파","환락","기억 정령","필살기","반격","디버프"];
 const blankStage=()=>({type:"normal",branch:false,name:"",weak:[],tags:[],boss:"",note:""});
@@ -660,7 +661,7 @@ const uses=()=>{const u={};P.flat().forEach(id=>{if(id)u[id]=(u[id]||0)+1});retu
 const frId=()=>FR>=0?P[Math.floor(FR/S)][FR%S]:0;
 const toast=t=>{const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),1800)};
 
-const card=(c,badge)=>`<div class="pic r${c.r}${inSp("lucky",c.id)?" lkb":""}"><img class="c" src="img/${c.id}.webp" alt="" loading="lazy"><img class="el" src="img/e_${c.e}.webp" alt="${EL[c.e]}"><img class="pa" src="img/p_${c.p}.webp" alt="${PATH[c.p]}">${spTags(c.id)?`<span class="sp">${spTags(c.id)}</span>`:""}${badge||""}</div><div class="n">${esc(c.n)}${c.tb?(c.g==="m"?" (남)":" (여)"):""}${c.up?`<small class="upn">(예정)</small>`:""}</div>`;
+const card=(c,badge)=>`<div class="pic r${c.r}${inSp("lucky",c.id)?" lkb":""}"><img class="c" src="img/${c.id}.webp" alt="" loading="lazy"><img class="el" src="img/e_${c.e}.webp" alt="${EL[c.e]}"><img class="pa" src="img/p_${c.p}.webp" alt="${PATH[c.p]}">${spTags(c.id)?`<span class="sp">${spTags(c.id)}</span>`:""}${badge||""}</div><div class="n">${esc(c.n)}${c.tb?(c.g==="m"?" (남)":" (여)"):""}</div>`;
 
 const st=i=>{const l=A.map((v,k)=>v===i+1?SL[k]:0).filter(Boolean);return l.length?`<b class="spc sg">스테이지 ${l.join("·")}</b>`:""};
 let SS=0;
