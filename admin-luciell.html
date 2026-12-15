@@ -813,6 +813,28 @@ const prep=async file=>{const bm=await createImageBitmap(file);let sc=bm.width<1
  const cv=document.createElement("canvas");cv.width=Math.round(bm.width*sc);cv.height=Math.round(bm.height*sc);const x=cv.getContext("2d");x.drawImage(bm,0,0,cv.width,cv.height);
  const im=x.getImageData(0,0,cv.width,cv.height),d=im.data;for(let i=0;i<d.length;i+=4){const v=.299*d[i]+.587*d[i+1]+.114*d[i+2],o=v>205?0:255;d[i]=d[i+1]=d[i+2]=o}
  x.putImageData(im,0,0);return cv};
+/* 게임 '캐릭터 목록' 화면: 카드 아래 하늘색 줄로 카드 위치를 찾고, 얼굴을 게임 아이콘과 비교 */
+let FACES=null;
+const faceScan=async file=>{
+ const bm=await createImageBitmap(file);let sc=Math.min(1,2000/bm.width);const W=Math.round(bm.width*sc),H=Math.round(bm.height*sc);
+ const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d",{willReadFrequently:true});x.drawImage(bm,0,0,W,H);
+ const d=x.getImageData(0,0,W,H).data,isC=i=>d[i+2]>190&&d[i+1]>170&&d[i]<150,minRun=Math.max(20,W*.05),bars=[],used=[];
+ for(let y=0;y<H;y++){let xx=0;while(xx<W){if(isC((y*W+xx)*4)&&!used.some(u=>y>=u[0]&&y<=u[1]&&xx>=u[2]&&xx<=u[3])){const st=xx;while(xx<W&&isC((y*W+xx)*4))xx++;
+   if(xx-st>minRun&&xx-st<W*.45){bars.push([st,xx,y]);used.push([y,y+Math.max(8,(xx-st)*.1),st-4,xx+4])}}xx++}}
+ if(bars.length<2)return null;
+ if(!FACES){const r=await fetch("ocr/faces.json");FACES=await r.json();FACES.t=FACES.t.map(([id,b])=>[id,Uint8Array.from(atob(b),ch=>ch.charCodeAt(0))])}
+ const NW=FACES.w,NH=FACES.h,ids=new Set();let miss=0;
+ for(const[x0,x1,y]of bars){const w=x1-x0,ph=Math.round(w*88/94),top=y-Math.round(w*118/94);if(top<0)continue;
+  const f=new Float32Array(NW*NH*3);
+  for(let cy=0;cy<NH;cy++)for(let cx=0;cx<NW;cx++){const sx0=Math.floor(x0+cx*w/NW),sx1=Math.max(sx0+1,Math.floor(x0+(cx+1)*w/NW)),sy0=Math.floor(top+cy*ph/NH),sy1=Math.max(sy0+1,Math.floor(top+(cy+1)*ph/NH));
+   let r=0,g=0,b=0,n=0;for(let yy=sy0;yy<sy1;yy++)for(let xq=sx0;xq<sx1;xq++){const i=(yy*W+xq)*4;r+=d[i];g+=d[i+1];b+=d[i+2];n++}
+   const o=(cy*NW+cx)*3;f[o]=r/n;f[o+1]=g/n;f[o+2]=b/n}
+  let b1=1e18,b2=1e18,bid=0;
+  for(const[id,t]of FACES.t){let s=0,m=0;for(let cy=0;cy<NH;cy++)for(let cx=0;cx<NW;cx++){if(cy<6&&(cx<5||cx>=NW-5))continue;const k=cy*NW+cx,al=t[k*4+3]/255;if(!al)continue;const o=k*3,dr=f[o]-t[k*4],dg=f[o+1]-t[k*4+1],db=f[o+2]-t[k*4+2];s+=(dr*dr+dg*dg+db*db)*al;m+=al}
+   const v=s/Math.max(m,1);if(v<b1){if(bid!==id)b2=b1;b1=v;bid=id}else if(v<b2&&id!==bid)b2=v}
+  if(b1<2000||b1/b2<.8)ids.add(bid);else miss++}
+ return{ids,miss};
+};
 const ocrSay=(t,p)=>{$("ocrMsg").innerHTML=t+(p!=null?`<span class="bar"><i style="width:${Math.round(p*100)}%"></i></span>`:"")};
 $("oPhoto").addEventListener("click",()=>$("oFile").click());
 $("oFile").addEventListener("change",async e=>{
@@ -820,26 +842,29 @@ $("oFile").addEventListener("change",async e=>{
  OCR=null;$("ocrBody").innerHTML="";$("ocrFoot").hidden=true;$("ocrWait").hidden=false;open("dOcr");
  let cur=0;
  try{
-  if(!window.Tesseract){ocrSay("글자 인식 도구를 준비하는 중… (처음 한 번만 조금 걸려요)",0);await loadJs("ocr/tesseract.min.js")}
-  if(!ocrW){const base=new URL("ocr/",location.href).href;
+  const K=ocrKeys(),ids=new Set(),grp=new Set(),miss=[],rest=[];let fmiss=0;
+  for(const fl of files){cur++;ocrSay(`사진 확인하는 중… (${cur}/${files.length})`,(cur-1)/files.length);const g=await faceScan(fl).catch(()=>null);if(g){g.ids.forEach(i=>ids.add(i));fmiss+=g.miss}else rest.push(fl)}
+  cur=0;
+  if(rest.length&&!window.Tesseract){ocrSay("글자 인식 도구를 준비하는 중… (처음 한 번만 조금 걸려요)",0);await loadJs("ocr/tesseract.min.js")}
+  if(rest.length&&!ocrW){const base=new URL("ocr/",location.href).href;
    ocrW=await Tesseract.createWorker("kor",1,{workerPath:base+"worker.min.js",corePath:base,langPath:base,
-    logger:m=>{if(m.status==="recognizing text")ocrSay(`사진 읽는 중… (${cur}/${files.length})`,((cur-1)+m.progress)/files.length)}})}
-  const K=ocrKeys(),ids=new Set(),grp=new Set(),miss=[];
-  for(const fl of files){cur++;ocrSay(`사진 읽는 중… (${cur}/${files.length})`,(cur-1)/files.length);
+    logger:m=>{if(m.status==="recognizing text")ocrSay(`사진 읽는 중… (${cur}/${rest.length})`,((cur-1)+m.progress)/rest.length)}})}
+  for(const fl of rest){cur++;ocrSay(`사진 읽는 중… (${cur}/${rest.length})`,(cur-1)/rest.length);
    const cv=await prep(fl);const r=await ocrW.recognize(cv);
    for(const line of r.data.text.split("\n"))for(const ch of line.split(/\s{2,}/)){const t=ch.trim();if(!t)continue;const m=ocrMatch(t,K);if(m){if(m.g==="skip");else if(m.g)grp.add(m.g);else ids.add(m.id)}else if(/[가-힣]{2,}/.test(t)&&nz(t).length<=8)miss.push(t)}}
-  OCR={ids,grp,tb:new Set(grp.has("tb")?TBP().filter(p=>!C.some(c=>c.tb&&c.p===p&&c.up)):[]),mar:new Set(grp.has("mar")?MAR().map(c=>c.id):[])};
+  OCR={fmiss,ids,grp,tb:new Set(grp.has("tb")?TBP().filter(p=>!C.some(c=>c.tb&&c.p===p&&c.up)):[]),mar:new Set(grp.has("mar")?MAR().map(c=>c.id):[])};
   drawOcr();
  }catch(err){console.error(err);ocrSay("사진을 읽지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요. (claude.ai 미리보기에서는 이 기능이 안 될 수 있어요. 실제 사이트에서 해 주세요.)")}
 });
 function drawOcr(){
  const n=OCR.ids.size+(OCR.grp.has("tb")?1:0)+(OCR.grp.has("mar")?1:0);
- if(!n){ocrSay("캐릭터 이름을 찾지 못했어요. 호요랩 ‘내 캐릭터’ 화면처럼 카드 아래 이름이 보이는 스크린샷을 올려 주세요.");return}
+ if(!n){ocrSay("캐릭터를 찾지 못했어요. 호요랩 ‘내 캐릭터’ 화면이나 게임 캐릭터 목록 화면 스크린샷을 올려 주세요.");return}
  ocrSay(`캐릭터 <b>${n}명</b>을 찾았어요. 잘못 잡힌 캐릭터는 눌러서 빼고, 확인한 뒤 ‘적용’을 누르세요.`);
  const list=C.filter(c=>OCR.ids.has(c.id)).sort(sortC);
  let h=`<div class="ocrh">찾은 캐릭터<small>눌러서 빼기/넣기</small></div><div class="ogrid">${list.map(c=>`<button class="oc${OCR.ids.has(c.id)&&!OCR.no?.has(c.id)?" on":""}" data-oo="${c.id}"><div class="pic r${c.r}"><img class="c" src="img/${c.id}.webp" alt=""></div><span>${esc(c.n)}</span></button>`).join("")}</div>`;
  if(OCR.grp.has("tb"))h+=`<div class="ocrh">개척자<small>사진만으로는 운명의 길을 알 수 없어요. 가진 걸 골라 주세요</small></div><div class="ocrch">${TBP().map(p=>`<button data-otb="${p}" aria-pressed="${OCR.tb.has(p)}"><img src="img/p_${p}.webp" alt="">${PATH[p]}</button>`).join("")}</div>`;
  if(OCR.grp.has("mar"))h+=`<div class="ocrh">Mar. 7th<small>가진 걸 골라 주세요</small></div><div class="ocrch">${MAR().map(c=>`<button data-omar="${c.id}" aria-pressed="${OCR.mar.has(c.id)}"><img src="img/p_${c.p}.webp" alt="">${PATH[c.p]}</button>`).join("")}</div>`;
+ if(OCR.fmiss)h+=`<p class="ocrmsg" style="margin-top:12px">게임 화면에서 알아보지 못한 카드가 ${OCR.fmiss}장 있어요. (개척자·스킨·출시 예정 캐릭터일 수 있어요)</p>`;
  h+=`<p class="ocrmsg" style="margin-top:12px">개척자와 4성 캐릭터는 항상 보유로 둬요. 사진에서 빠진 캐릭터는 보유 캐릭터 창에서 직접 체크하면 돼요.</p>`;
  $("ocrBody").innerHTML=h;$("ocrFoot").hidden=false;$("ocrWait").hidden=true;
  $("ocrFirst").innerHTML=PH?"찾은 캐릭터를 보유로 <b>추가</b>해요. 다른 캐릭터는 그대로 둬요.":"처음 불러오는 거라 <b>사진에 없는 캐릭터는 미보유</b>로 바꿔요. 스크린샷을 전부 한 번에 올렸는지 확인해 주세요.";
