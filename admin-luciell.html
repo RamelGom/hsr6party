@@ -46,7 +46,7 @@ h1{margin:0;font:400 clamp(30px,4.4vw,42px)/1.05 Jua,"Noto Sans KR",sans-serif;c
  <div class="wrap top">
   <div>
    <h1>아집의 기묘한 여정</h1>
-   <p class="fan">유저가 만든 비공식 팬사이트 · 붕괴: 스타레일 파티 편성 도구</p>
+   <div class="fanrow"><p class="fan">유저가 만든 비공식 팬사이트 · 붕괴: 스타레일 파티 편성 도구</p><button type="button" class="mkr" id="mkr" title="눌러서 UID 복사">제작자 은랑999 풀돌 · UID 803526458</button></div>
    <p class="sub" id="sub" hidden></p>
   </div>
   <div class="acts">
@@ -903,6 +903,7 @@ $("ocrOk").addEventListener("click",()=>{if(!OCR)return;const no=OCR.no||new Set
  $("dOcr").classList.remove("open");drawOwn();drawGrid();drawOwnBtn();keep();
  toast(`보유 캐릭터를 반영했어요${off?` · 미보유로 바꾼 ${b}명`:""}`)});
 
+$("mkr").addEventListener("click",()=>{try{navigator.clipboard.writeText("803526458");toast("UID 803526458을 복사했어요")}catch(e){}});
 $("openOwn").addEventListener("click",()=>{$("oq").value="";drawOwn();open("dOwn")});
 $("ogrid").addEventListener("click",e=>{const b=e.target.closest("[data-ow]");if(!b)return;const id=+b.dataset.ow;if(FIX(id)){toast("4성·개척자는 항상 보유로 둬요");return}OFF.has(id)?OFF.delete(id):OFF.add(id);
  b.classList.toggle("on",owned(id));b.setAttribute("aria-pressed",owned(id));{const V=C.filter(c=>!c.tb||c.g===f.g);$("oCnt").textContent=`보유 ${V.filter(c=>owned(c.id)).length}/${V.length}`}keep()});
@@ -1285,6 +1286,13 @@ body.adm .fan{display:none}
 html.dk .card.used .pic{background:#1c2638!important}
 .card.used .pic>img,.card.used .pic>.sp{opacity:.35;filter:grayscale(.8)}
 .card.used .n{opacity:.45}
+.fanrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.fanrow{margin-top:10px}body.adm .mkr{display:none}
+@media (max-width:600px){.fanrow{margin-top:6px}.fanrow .mkr{font-size:11px;padding:3px 10px}}
+.fanrow .fan{margin:0}
+.mkr{font-size:12.5px;font-weight:700;color:#2a6fa8;background:#e3f2fd;border:1px solid #b9dcf5;border-radius:999px;padding:4px 12px;line-height:1.3;cursor:pointer}
+.mkr:hover{background:#d4ebfb}
+html.dk .mkr{color:#9fd2f7;background:#16304a;border-color:#2c5378}
 </style>
 </body>
 </html>
