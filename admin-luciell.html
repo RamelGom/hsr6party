@@ -840,7 +840,7 @@ function drawOcr(){
  let h=`<div class="ocrh">찾은 캐릭터<small>눌러서 빼기/넣기</small></div><div class="ogrid">${list.map(c=>`<button class="oc${OCR.ids.has(c.id)&&!OCR.no?.has(c.id)?" on":""}" data-oo="${c.id}"><div class="pic r${c.r}"><img class="c" src="img/${c.id}.webp" alt=""></div><span>${esc(c.n)}</span></button>`).join("")}</div>`;
  if(OCR.grp.has("tb"))h+=`<div class="ocrh">개척자<small>사진만으로는 운명의 길을 알 수 없어요. 가진 걸 골라 주세요</small></div><div class="ocrch">${TBP().map(p=>`<button data-otb="${p}" aria-pressed="${OCR.tb.has(p)}"><img src="img/p_${p}.webp" alt="">${PATH[p]}</button>`).join("")}</div>`;
  if(OCR.grp.has("mar"))h+=`<div class="ocrh">Mar. 7th<small>가진 걸 골라 주세요</small></div><div class="ocrch">${MAR().map(c=>`<button data-omar="${c.id}" aria-pressed="${OCR.mar.has(c.id)}"><img src="img/p_${c.p}.webp" alt="">${PATH[c.p]}</button>`).join("")}</div>`;
- h+=`<p class="ocrmsg" style="margin-top:12px">개척자는 누구나 가지고 있어서 따로 인식하지 않고 항상 보유로 둬요. 사진에서 빠진 캐릭터는 보유 캐릭터 창에서 직접 체크하면 돼요.</p>`;
+ h+=`<p class="ocrmsg" style="margin-top:12px">개척자와 4성 캐릭터는 항상 보유로 둬요. 사진에서 빠진 캐릭터는 보유 캐릭터 창에서 직접 체크하면 돼요.</p>`;
  $("ocrBody").innerHTML=h;$("ocrFoot").hidden=false;$("ocrWait").hidden=true;
  $("ocrFirst").innerHTML=PH?"찾은 캐릭터를 보유로 <b>추가</b>해요. 다른 캐릭터는 그대로 둬요.":"처음 불러오는 거라 <b>사진에 없는 캐릭터는 미보유</b>로 바꿔요. 스크린샷을 전부 한 번에 올렸는지 확인해 주세요.";
 }
@@ -855,7 +855,7 @@ $("ocrOk").addEventListener("click",()=>{if(!OCR)return;const no=OCR.no||new Set
  if(OCR.grp.has("tb"))C.forEach(c=>{if(c.tb&&!OCR.tb.has(c.p))no.add(c.id)});
  if(OCR.grp.has("mar"))MAR().forEach(c=>{if(!OCR.mar.has(c.id))no.add(c.id)});
  const off=!PH;PH=1;let a=0,b=0;
- C.forEach(c=>{if(yes.has(c.id)){if(OFF.delete(c.id))a++}else if(off&&!c.up&&!c.tb&&!OFF.has(c.id)){OFF.add(c.id);b++}});
+ C.forEach(c=>{if(yes.has(c.id)){if(OFF.delete(c.id))a++}else if(off&&!c.up&&!c.tb&&c.r!==4&&!OFF.has(c.id)){OFF.add(c.id);b++}});
  $("dOcr").classList.remove("open");drawOwn();drawGrid();drawOwnBtn();keep();
  toast(`보유 캐릭터를 반영했어요${off?` · 미보유로 바꾼 ${b}명`:""}`)});
 
