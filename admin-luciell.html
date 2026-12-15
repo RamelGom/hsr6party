@@ -497,6 +497,26 @@ body.adm #dAdm .box.wide{margin:0 auto;max-height:none;width:min(860px,100%)}
 .orow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .orow input{flex:1 1 180px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:#f5fbff;padding:0 18px;font-size:16px}
 .orow b{font-weight:500;color:#3d7fb0;font-size:14px}
+#dOcr{z-index:11}
+.btn.ph{background:linear-gradient(135deg,#7cc8f4,#4fa7e3);color:#fff;border-color:transparent}
+.box.ocrb{width:min(760px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column}
+#ocrBody{flex:1;overflow:auto;min-height:0}
+.ocrmsg{font-size:13.5px;color:#4f7aa0;margin:4px 0 10px;line-height:1.5}
+.ocrmsg .bar{display:block;height:8px;border-radius:99px;background:#e3f1fb;margin-top:8px;overflow:hidden}
+.ocrmsg .bar i{display:block;height:100%;background:linear-gradient(90deg,#7cc8f4,#4fa7e3);transition:width .2s}
+.ocrh{font:400 16px/1.3 Jua,"Noto Sans KR",sans-serif;color:#3d78a8;margin:12px 2px 6px}
+.ocrh small{font:500 12px "Noto Sans KR",sans-serif;color:#7d97b3;margin-left:6px}
+.ocrch{display:flex;flex-wrap:wrap;gap:6px}
+.ocrch button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;color:#7d97b3;display:flex;align-items:center;gap:5px}
+.ocrch button img{width:18px;height:18px}
+.ocrch button[aria-pressed=true]{border-color:#4fa7e3;background:#eaf6fe;color:#2f6f9f;font-weight:700}
+.ocrchk{display:flex;gap:8px;align-items:center;font-size:13.5px;margin:12px 2px 0;color:#4f7aa0}
+.ocrchk input{width:18px;height:18px}
+html.dk .ocrch button{background:#18253a;color:#8aa3c2}
+html.dk .ocrch button[aria-pressed=true]{background:#1a3352;color:#cfe6fa}
+html.dk .ocrmsg,html.dk .ocrchk{color:#9fc6e6}html.dk .ocrh{color:#9fc6e6}
+html.dk .ocrmsg .bar{background:#1a2c45}
+#ocrBody .ogrid{min-height:0;overflow:visible}
 .ogrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;padding:4px 2px 8px;min-height:200px}
 .oc{position:relative;border-radius:16px;padding:4px;background:#fff;border:2px solid var(--line);text-align:center;font-size:11.5px;line-height:1.25;transition:opacity .15s,border-color .15s}
 .oc .pic{border-radius:12px}
@@ -510,12 +530,24 @@ body.adm #dAdm .box.wide{margin:0 auto;max-height:none;width:min(860px,100%)}
 .oc.on::after{content:"✓";position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;background:#2f8fd6;color:#fff;font:700 13px/20px "Noto Sans KR",sans-serif;border:2px solid #fff}
 #ownSeg button{font-size:14px;min-height:36px;padding:0 12px}
 </style>
+<div class="dlg" id="dOcr" role="dialog" aria-modal="true" aria-labelledby="tOcr">
+ <div class="box ocrb">
+  <h3 id="tOcr">사진으로 보유 캐릭터 불러오기</h3>
+  <p class="ocrmsg" id="ocrMsg"></p>
+  <div id="ocrBody"></div>
+  <div id="ocrFoot" hidden>
+   <label class="ocrchk"><input type="checkbox" id="ocrOff"><span>사진에 없는 캐릭터는 <b>미보유</b>로 바꾸기</span></label>
+   <div class="row"><button class="btn" data-close>취소</button><button class="btn main" id="ocrOk">적용</button></div>
+  </div>
+  <div class="row" id="ocrWait"><button class="btn" data-close>닫기</button></div>
+ </div>
+</div>
 <div class="dlg" id="dOwn" role="dialog" aria-modal="true" aria-labelledby="tO">
  <div class="box own">
   <h3 id="tO">보유 캐릭터 설정</h3>
   <p>처음엔 모두 보유로 체크돼 있어요. 없는 캐릭터만 눌러서 체크를 끄세요.</p>
   <div class="orow"><input id="oq" type="search" placeholder="이름 검색" aria-label="보유 캐릭터 이름 검색"><b id="oCnt"></b>
-   <button class="btn" id="oAll">전체 선택</button><button class="btn" id="oNone">전체 해제</button></div>
+   <button class="btn" id="oAll">전체 선택</button><button class="btn" id="oNone">전체 해제</button><button class="btn ph" id="oPhoto">📷 사진으로 불러오기</button><input type="file" id="oFile" accept="image/*" multiple hidden></div>
   <div class="ogrid" id="ogrid"></div>
   <div class="row"><button class="btn main" data-close>완료</button></div>
  </div>
@@ -753,6 +785,74 @@ function drawOwn(){
  const V=C.filter(c=>!c.tb||c.g===f.g);$("oCnt").textContent=`보유 ${V.filter(c=>owned(c.id)).length}/${V.length}`;
  $("ogrid").innerHTML=V.filter(c=>!q||c.n.toLowerCase().includes(q)).sort(sortC).map(c=>`<button class="oc${owned(c.id)?" on":""}" data-ow="${c.id}" aria-pressed="${owned(c.id)}"><div class="pic r${c.r}"><img class="c" src="img/${c.id}.webp" alt="" loading="lazy"></div><span>${esc(c.n)}${c.tb?(c.g==="m"?" (남)":" (여)"):""}</span></button>`).join("");
 }
+
+/* ===== 사진으로 보유 캐릭터 불러오기 (브라우저 안에서 글자 인식, 사진은 서버로 안 보냄) ===== */
+let ocrW=null,OCR=null;
+const loadJs=src=>new Promise((ok,no)=>{const t=document.createElement("script");t.src=src;t.onload=ok;t.onerror=no;document.head.appendChild(t)});
+const nz=t=>String(t).toLowerCase().replace(/[^0-9a-z가-힣]/g,"");
+const lev=(a,b)=>{const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[n]};
+const TBP=()=>[...new Set(C.filter(c=>c.tb).map(c=>c.p))];
+const MAR=()=>C.filter(c=>/^Mar\. 7th/.test(c.n));
+const ocrKeys=()=>{const K=C.filter(c=>!c.tb&&!/^Mar\. 7th/.test(c.n)).map(c=>({k:nz(c.n),id:c.id}));K.push({k:"개척자",g:"tb"},{k:"mar7th",g:"mar"},{k:"삼월칠",g:"mar"});return K.filter(x=>x.k)};
+function ocrMatch(ch,K){
+ const k=nz(ch);if(!k||!/[가-힣a-z]/.test(k))return null;
+ if(k.startsWith("은랑")&&k.length>2&&/^(lv|[0-9]|l|v)/.test(k.slice(2))){const c=C.find(c=>/LV\.?999/i.test(c.n));if(c)return{id:c.id}}
+ let e=K.find(x=>x.k===k);if(e)return e;
+ const sub=K.filter(x=>x.k.length>=2&&k.includes(x.k)).sort((a,b)=>b.k.length-a.k.length)[0];
+ if(sub&&sub.k.length/k.length>=.5)return sub;
+ if(k.length<2)return null;
+ let best=null,bs=0;for(const x of K){if(x.k.length<2)continue;const sc=1-lev(k,x.k)/Math.max(k.length,x.k.length);if(sc>bs){bs=sc;best=x}}
+ return bs>=.6?best:null;
+}
+const prep=async file=>{const bm=await createImageBitmap(file);let sc=bm.width<1200?2:1;if(bm.width*sc>2600)sc=2600/bm.width;
+ const cv=document.createElement("canvas");cv.width=Math.round(bm.width*sc);cv.height=Math.round(bm.height*sc);const x=cv.getContext("2d");x.drawImage(bm,0,0,cv.width,cv.height);
+ const im=x.getImageData(0,0,cv.width,cv.height),d=im.data;for(let i=0;i<d.length;i+=4){const v=.299*d[i]+.587*d[i+1]+.114*d[i+2],o=v>205?0:255;d[i]=d[i+1]=d[i+2]=o}
+ x.putImageData(im,0,0);return cv};
+const ocrSay=(t,p)=>{$("ocrMsg").innerHTML=t+(p!=null?`<span class="bar"><i style="width:${Math.round(p*100)}%"></i></span>`:"")};
+$("oPhoto").addEventListener("click",()=>$("oFile").click());
+$("oFile").addEventListener("change",async e=>{
+ const files=[...e.target.files];e.target.value="";if(!files.length)return;
+ OCR=null;$("ocrBody").innerHTML="";$("ocrFoot").hidden=true;$("ocrWait").hidden=false;open("dOcr");
+ let cur=0;
+ try{
+  if(!window.Tesseract){ocrSay("글자 인식 도구를 준비하는 중… (처음 한 번만 조금 걸려요)",0);await loadJs("ocr/tesseract.min.js")}
+  if(!ocrW){const base=new URL("ocr/",location.href).href;
+   ocrW=await Tesseract.createWorker("kor",1,{workerPath:base+"worker.min.js",corePath:base,langPath:base,
+    logger:m=>{if(m.status==="recognizing text")ocrSay(`사진 읽는 중… (${cur}/${files.length})`,((cur-1)+m.progress)/files.length)}})}
+  const K=ocrKeys(),ids=new Set(),grp=new Set(),miss=[];
+  for(const fl of files){cur++;ocrSay(`사진 읽는 중… (${cur}/${files.length})`,(cur-1)/files.length);
+   const cv=await prep(fl);const r=await ocrW.recognize(cv);
+   for(const line of r.data.text.split("\n"))for(const ch of line.split(/\s{2,}/)){const t=ch.trim();if(!t)continue;const m=ocrMatch(t,K);if(m){if(m.g)grp.add(m.g);else ids.add(m.id)}else if(/[가-힣]{2,}/.test(t)&&nz(t).length<=8)miss.push(t)}}
+  OCR={ids,grp,tb:new Set(grp.has("tb")?TBP().filter(p=>!C.some(c=>c.tb&&c.p===p&&c.up)):[]),mar:new Set(grp.has("mar")?MAR().map(c=>c.id):[])};
+  drawOcr();
+ }catch(err){console.error(err);ocrSay("사진을 읽지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요. (claude.ai 미리보기에서는 이 기능이 안 될 수 있어요. 실제 사이트에서 해 주세요.)")}
+});
+function drawOcr(){
+ const n=OCR.ids.size+(OCR.grp.has("tb")?1:0)+(OCR.grp.has("mar")?1:0);
+ if(!n){ocrSay("캐릭터 이름을 찾지 못했어요. 호요랩 ‘내 캐릭터’ 화면처럼 카드 아래 이름이 보이는 스크린샷을 올려 주세요.");return}
+ ocrSay(`캐릭터 <b>${n}명</b>을 찾았어요. 잘못 잡힌 캐릭터는 눌러서 빼고, 확인한 뒤 ‘적용’을 누르세요.`);
+ const list=C.filter(c=>OCR.ids.has(c.id)).sort(sortC);
+ let h=`<div class="ocrh">찾은 캐릭터<small>눌러서 빼기/넣기</small></div><div class="ogrid">${list.map(c=>`<button class="oc${OCR.ids.has(c.id)&&!OCR.no?.has(c.id)?" on":""}" data-oo="${c.id}"><div class="pic r${c.r}"><img class="c" src="img/${c.id}.webp" alt=""></div><span>${esc(c.n)}</span></button>`).join("")}</div>`;
+ if(OCR.grp.has("tb"))h+=`<div class="ocrh">개척자<small>사진만으로는 운명의 길을 알 수 없어요. 가진 걸 골라 주세요</small></div><div class="ocrch">${TBP().map(p=>`<button data-otb="${p}" aria-pressed="${OCR.tb.has(p)}"><img src="img/p_${p}.webp" alt="">${PATH[p]}</button>`).join("")}</div>`;
+ if(OCR.grp.has("mar"))h+=`<div class="ocrh">Mar. 7th<small>가진 걸 골라 주세요</small></div><div class="ocrch">${MAR().map(c=>`<button data-omar="${c.id}" aria-pressed="${OCR.mar.has(c.id)}"><img src="img/p_${c.p}.webp" alt="">${PATH[c.p]}</button>`).join("")}</div>`;
+ h+=`<p class="ocrmsg" style="margin-top:12px">사진에서 빠진 캐릭터는 보유 캐릭터 창에서 직접 체크하면 돼요.</p>`;
+ $("ocrBody").innerHTML=h;$("ocrFoot").hidden=false;$("ocrWait").hidden=true;
+}
+$("ocrBody").addEventListener("click",e=>{if(!OCR)return;OCR.no=OCR.no||new Set();
+ const o=e.target.closest("[data-oo]"),t=e.target.closest("[data-otb]"),m=e.target.closest("[data-omar]");
+ if(o){const id=+o.dataset.oo;OCR.no.has(id)?OCR.no.delete(id):OCR.no.add(id)}
+ else if(t){const p=t.dataset.otb;OCR.tb.has(p)?OCR.tb.delete(p):OCR.tb.add(p)}
+ else if(m){const id=+m.dataset.omar;OCR.mar.has(id)?OCR.mar.delete(id):OCR.mar.add(id)}else return;
+ const y=$("ocrBody").scrollTop;drawOcr();$("ocrBody").scrollTop=y});
+$("ocrOk").addEventListener("click",()=>{if(!OCR)return;const no=OCR.no||new Set();
+ const yes=new Set([...OCR.ids].filter(id=>!no.has(id)));C.forEach(c=>{if(c.tb&&OCR.tb.has(c.p))yes.add(c.id)});OCR.mar.forEach(id=>yes.add(id));
+ if(OCR.grp.has("tb"))C.forEach(c=>{if(c.tb&&!OCR.tb.has(c.p))no.add(c.id)});
+ if(OCR.grp.has("mar"))MAR().forEach(c=>{if(!OCR.mar.has(c.id))no.add(c.id)});
+ const off=$("ocrOff").checked;let a=0,b=0;
+ C.forEach(c=>{if(yes.has(c.id)){if(OFF.delete(c.id))a++}else if(off&&!c.up&&!OFF.has(c.id)){OFF.add(c.id);b++}});
+ $("dOcr").classList.remove("open");drawOwn();drawGrid();drawOwnBtn();keep();
+ toast(`보유 캐릭터를 반영했어요${off?` · 미보유로 바꾼 ${b}명`:""}`)});
+
 $("openOwn").addEventListener("click",()=>{$("oq").value="";drawOwn();open("dOwn")});
 $("ogrid").addEventListener("click",e=>{const b=e.target.closest("[data-ow]");if(!b)return;const id=+b.dataset.ow;OFF.has(id)?OFF.delete(id):OFF.add(id);
  b.classList.toggle("on",owned(id));b.setAttribute("aria-pressed",owned(id));$("oCnt").textContent=`보유 ${C.length-OFF.size}/${C.length}`;keep()});
@@ -1069,7 +1169,8 @@ body.adm .fan{display:none}
  .ov{gap:6px!important}
  .box{padding:20px;border-radius:24px}
  .box.own{height:calc(100dvh - 24px);max-height:none;padding:16px 14px}
- .box.own h3{font-size:20px}
+ .box.own h3,.box.ocrb h3{font-size:20px}
+ .box.ocrb{padding:18px 14px}
  .box.own > p{font-size:12px;margin:4px 0 8px}
  .orow{gap:6px}.orow input{min-height:40px;flex-basis:100%}
  .orow .btn{min-height:34px;padding:0 12px;font-size:13px}
