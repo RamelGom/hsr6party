@@ -499,6 +499,11 @@ body.adm #dAdm .box.wide{margin:0 auto;max-height:none;width:min(860px,100%)}
 .orow b{font-weight:500;color:#3d7fb0;font-size:14px}
 #dOcr{z-index:11}
 #dOwn.drop .box.own{outline:3px dashed #4fa7e3;outline-offset:-6px}
+.pcv{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:9px 14px;border-radius:14px;background:linear-gradient(135deg,#fff3c4,#ffe08a);border:2px solid #f5b942;color:#6b4a00;font-size:13.5px;font-weight:700;box-shadow:0 3px 10px rgba(245,185,66,.3)}
+.pcv b{background:#f08c00;color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;letter-spacing:.5px}
+.pcv kbd{font:700 12px/1 "Noto Sans KR",sans-serif;background:#fff;border:1px solid #d9a63a;border-bottom-width:3px;border-radius:6px;padding:3px 6px;color:#6b4a00}
+html.dk .pcv{background:linear-gradient(135deg,#4a3a10,#5c4512);border-color:#c9962e;color:#ffe3a1}
+html.dk .pcv kbd{background:#2a2108;color:#ffe3a1;border-color:#c9962e}
 @media (max-width:899px){.pcv{display:none}}
 .ocrfirst{background:#fff6e0;color:#a06a10!important;border-radius:12px;padding:8px 12px;margin-top:12px!important}
 html.dk .ocrfirst{background:#3a2f18;color:#f3c66b!important}
@@ -552,7 +557,8 @@ html.dk .ocrmsg .bar{background:#1a2c45}
 <div class="dlg" id="dOwn" role="dialog" aria-modal="true" aria-labelledby="tO">
  <div class="box own">
   <h3 id="tO">보유 캐릭터 설정</h3>
-  <p>처음엔 모두 보유로 체크돼 있어요. 없는 캐릭터만 눌러서 체크를 끄세요.<span class="pcv"> 캐릭터 목록 스크린샷은 이 창에서 <b>Ctrl+V</b>로 붙여 넣거나 끌어다 놓아도 돼요.</span></p>
+  <p>처음엔 모두 보유로 체크돼 있어요. 없는 캐릭터만 눌러서 체크를 끄세요.</p>
+  <div class="pcv"><b>TIP</b><span>캐릭터 목록 스크린샷은 이 창에서 <kbd>Ctrl</kbd> + <kbd>V</kbd>로 붙여 넣거나 끌어다 놓아도 돼요.</span></div>
   <div class="orow"><input id="oq" type="search" placeholder="이름 검색" aria-label="보유 캐릭터 이름 검색"><b id="oCnt"></b>
    <button class="btn" id="oAll">전체 선택</button><button class="btn" id="oNone">전체 해제</button><button class="btn phb" id="oPhoto">사진으로 불러오기</button><input type="file" id="oFile" accept="image/*" multiple hidden></div>
   <div class="ogrid" id="ogrid"></div>
