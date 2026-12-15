@@ -289,6 +289,8 @@ html.dk .shh b{color:#9fd3f7}
 html.dk .nd .lb .lpn{text-shadow:0 0 3px #000,0 0 3px #000}
 html.dk .nd .lb .lp{border-color:#16243a}
 .nd .ld.mon{background:#2a3550}
+.nd .ld.elt{object-fit:contain;padding:6px;background:linear-gradient(160deg,#34466e,#1f2b48)}
+.nd.elite .sh0 .ld.elt{padding:16px}
 .nd:hover .sh0{box-shadow:0 0 0 5px #ffffffaa}
 .nd.on .sh0{outline:3px solid #4fa7e3;outline-offset:6px}
 .nd.elite.on .sh0{outline-offset:5px}
@@ -673,8 +675,8 @@ let SS=0;
 const pdot=p=>p?`<i style="background:${PC[p-1]}"></i>`:"";
 const elImg=e=>`<img src="img/e_${e}.webp" alt="${EL[e]}">`;
 /* 스테이지별 기본 적 (아이콘: 게임 에셋) */
-const MON=[["1013010","자동기계 그리즐리"],["1023010","작열의 배회자"],["3024010","아젠티"],["2013010","금인 수문장"],["3014020","기억 영역 밈 「무엇이 죽음으로 향하는가」"],["8013010","공허 유랑자·유린자"],["3024020","「스텔라론 헌터」 샘"],["5034010","타락한 신의 피·야불리"],["1004010","코콜리아"],["4064010","금혈 기억 정령·망각을 재정하는 형태"],["5014020","합금 메카아머·폼폼킹"],["2024010","풍요의 현록"],["3024030","죽음의 화근: 악몽의 곤충 재난"]];
-const monImg=k=>MON[k]?`<img class="ld mon" src="img/m_${MON[k][0]}.webp" alt="${esc(MON[k][1])}">`:"";
+const MON=[["elite","정예 적"],["elite","정예 적"],["3024010","아젠티"],["elite","정예 적"],["3014020","기억 영역 밈 「무엇이 죽음으로 향하는가」"],["elite","정예 적"],["3024020","「스텔라론 헌터」 샘"],["5034010","타락한 신의 피·야불리"],["1004010","코콜리아"],["4064010","금혈 기억 정령·망각을 재정하는 형태"],["5014020","합금 메카아머·폼폼킹"],["2024010","풍요의 현록"],["3024030","죽음의 화근: 악몽의 곤충 재난"]];
+const monImg=k=>!MON[k]?"":MON[k][0]==="elite"?`<img class="ld mon elt" src="img/elite.webp" alt="정예 적">`:`<img class="ld mon" src="img/m_${MON[k][0]}.webp" alt="${esc(MON[k][1])}">`;
 function drawMap(){
  $("cyc").textContent=[CFG.cycle||"이번 주기",CFG.period].filter(Boolean).join(" · ");
  $("stInfo").textContent=cfgState==="loading"?"설정을 불러오는 중…":hasCfg?"스테이지를 누르면 약점·추천 파티·보스를 볼 수 있어요.":"관리자가 아직 이번 주기를 설정하지 않았어요. 파티 배정은 지금도 할 수 있어요.";
