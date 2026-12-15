@@ -499,7 +499,10 @@ body.adm #dAdm .box.wide{margin:0 auto;max-height:none;width:min(860px,100%)}
 #dOcr{z-index:11}
 .ocrfirst{background:#fff6e0;color:#a06a10!important;border-radius:12px;padding:8px 12px;margin-top:12px!important}
 html.dk .ocrfirst{background:#3a2f18;color:#f3c66b!important}
-.btn.ph{background:linear-gradient(135deg,#7cc8f4,#4fa7e3);color:#fff;border-color:transparent}
+.orow .btn,.orow input{height:42px;min-height:0;box-sizing:border-box}
+.orow .btn{padding:0 16px;font-size:14px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.btn.phb{color:#2f8fd6;border-color:#8fcdf2;font-weight:700}
+html.dk .btn.phb{color:#7cc8f4;border-color:#3a6a94}
 .box.ocrb{width:min(760px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column}
 #ocrBody{flex:1;overflow:auto;min-height:0}
 .ocrmsg{font-size:13.5px;color:#4f7aa0;margin:4px 0 10px;line-height:1.5}
@@ -548,7 +551,7 @@ html.dk .ocrmsg .bar{background:#1a2c45}
   <h3 id="tO">보유 캐릭터 설정</h3>
   <p>처음엔 모두 보유로 체크돼 있어요. 없는 캐릭터만 눌러서 체크를 끄세요.</p>
   <div class="orow"><input id="oq" type="search" placeholder="이름 검색" aria-label="보유 캐릭터 이름 검색"><b id="oCnt"></b>
-   <button class="btn" id="oAll">전체 선택</button><button class="btn" id="oNone">전체 해제</button><button class="btn ph" id="oPhoto">사진으로 불러오기</button><input type="file" id="oFile" accept="image/*" multiple hidden></div>
+   <button class="btn" id="oAll">전체 선택</button><button class="btn" id="oNone">전체 해제</button><button class="btn phb" id="oPhoto">사진으로 불러오기</button><input type="file" id="oFile" accept="image/*" multiple hidden></div>
   <div class="ogrid" id="ogrid"></div>
   <div class="row"><button class="btn main" data-close>완료</button></div>
  </div>
@@ -1174,7 +1177,10 @@ body.adm .fan{display:none}
  .box.own h3,.box.ocrb h3{font-size:20px}
  .box.ocrb{padding:18px 14px}
  .box.own > p{font-size:12px;margin:4px 0 8px}
- .orow{gap:6px}.orow input{min-height:40px;flex-basis:100%}
+ .orow{gap:6px}.orow input{flex-basis:100%}
+ .orow .btn{height:36px;padding:0 12px;font-size:13px}
+ .orow #oAll,.orow #oNone{flex:1}
+ .orow .btn.phb{flex:1 1 100%;order:9}
  .orow .btn{min-height:34px;padding:0 12px;font-size:13px}
  .ogrid{grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:5px}
  .oc{padding:2px;border-radius:12px;font-size:10px;border-width:2px}
