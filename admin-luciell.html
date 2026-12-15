@@ -105,7 +105,7 @@ h1{margin:0;font:400 clamp(30px,4.4vw,42px)/1.05 Jua,"Noto Sans KR",sans-serif;c
 .slot.full{border-style:solid;border-color:transparent;background:#fff;box-shadow:0 3px 12px rgba(95,160,210,.16)}
 .slot.full.sel{border-color:var(--gold)}
 .ps{aspect-ratio:1;display:grid;place-items:center;border-radius:14px}
-.pn{min-height:calc(2.5em + 8px);font-size:11.5px}
+.pn{min-height:calc(2.5em + 1px);font-size:11.5px}
 .x{position:absolute;top:-7px;right:-7px;z-index:4;width:24px;height:24px;padding:0;border:2px solid #fff;border-radius:50%;background:rgba(30,50,80,.58);color:#fff;font-size:14px;line-height:20px;text-align:center;display:none;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .x:hover{background:#e0728c}
 .slot.full:hover .x,.slot.full.sel .x{display:block}
@@ -194,7 +194,7 @@ html.dk .shh b{color:#9fd3f7}
 .card .pic.lkb{outline:2px solid #ffd36e;outline-offset:1px}
 .slot .sp i,.mini .sp i{font-size:9.5px;padding:2px 5px}
 .slot .sp{left:2px;bottom:2px}
-.psp{display:flex;gap:5px;margin:-4px 4px 8px}
+.psp{display:flex;gap:5px;margin:-4px 4px 8px;min-height:22px;align-items:center}
 .spc{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px}
 .spc.lk{color:#b06b00;background:#fff1d1}.spc.fr{color:#147a62;background:#d9f6ee}.spc.tr{color:#2f6f9f;background:#dcefff}
 #fSp{margin-top:2px}
@@ -226,7 +226,7 @@ html.dk .shh b{color:#9fd3f7}
 .slot.banned{border-color:#e5486a!important;background:#fff0f3!important}
 .spc.bn{color:#fff;background:#e5486a}
 .spc.sg{color:#fff;background:linear-gradient(135deg,#7cc8f4,#4fa7e3)}
-.psp{flex-wrap:wrap}
+.psp{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.psp::-webkit-scrollbar{display:none}.psp>*{flex:0 0 auto}
 .spg.bn{border-color:#ffc9d4;background:linear-gradient(180deg,#fff3f5,#fff)}.spg.bn h4{color:#c4506e}.spg.bn h4 i{background:linear-gradient(135deg,#ff8aa2,#e5486a)}
 .spg.bn .spa span{position:relative}.spg.bn .spa img{filter:grayscale(.8)}
 .spnote{font-size:12.5px;color:var(--mute);margin:-4px 0 14px}
@@ -715,7 +715,7 @@ function drawOv(){
 function drawBoard(){
  $("board").innerHTML=P.map((pt,i)=>{
   const k=pt.filter(Boolean).length;
-  return `<div class="party"><div class="ph"><b><i class="dot" style="background:${PC[i]}"></i><input class="pnm" data-nm="${i}" value="${esc(NM[i])}" placeholder="파티 ${i+1}" maxlength="12" aria-label="파티 ${i+1} 이름" title="눌러서 이름 바꾸기"></b><span>${k}/4</span><button data-cp="${i}">비우기</button></div>${(()=>{const nb=pt.filter(id=>id&&isBan(id)).length;const h=st(i)+(nb?`<b class="spc bn">밴 캐릭터 ${nb}명 · 빼 주세요</b>`:"")+SPK.map(([key,c,t])=>{const n=pt.filter(id=>id&&spOn(key,id)).length;return n?`<b class="spc ${c}">${t} ${n}</b>`:""}).join("");return h?`<div class="psp">${h}</div>`:""})()}<div class="slots">${pt.map((id,j)=>{
+  return `<div class="party"><div class="ph"><b><i class="dot" style="background:${PC[i]}"></i><input class="pnm" data-nm="${i}" value="${esc(NM[i])}" placeholder="파티 ${i+1}" maxlength="12" aria-label="파티 ${i+1} 이름" title="눌러서 이름 바꾸기"></b><span>${k}/4</span><button data-cp="${i}">비우기</button></div>${(()=>{const nb=pt.filter(id=>id&&isBan(id)).length;const h=st(i)+(nb?`<b class="spc bn">밴 캐릭터 ${nb}명 · 빼 주세요</b>`:"")+SPK.map(([key,c,t])=>{const n=pt.filter(id=>id&&spOn(key,id)).length;return n?`<b class="spc ${c}">${t} ${n}</b>`:""}).join("");return `<div class="psp">${h}</div>`})()}<div class="slots">${pt.map((id,j)=>{
    const c=BY[id],on=sel&&sel[0]===i&&sel[1]===j?" sel":"";
    const fr=isFr(i,j);
    return c?`<div class="slot full${on}${isBan(id)?" banned":""}${fr?" frs":""}" role="button" tabindex="0" draggable="true" data-s="${i}-${j}" aria-label="파티 ${i+1} ${j+1}번 ${esc(c.n)}${fr?" (친구)":""}"><div class="card">${card(c,isBan(id)?`<span class="bnb">밴</span>`:fr?`<span class="frb">친구</span>`:"").replace('<div class="n">',`<div class="n">`).replace(/(<div class="n">)(.*?)(<\/div>)$/,(m,a,b,c2)=>a+b+(fr?'<small class="frn">(친구)</small>':"")+c2)}</div><button class="x" data-rm="${i}-${j}" aria-label="빼기">×</button></div>`
