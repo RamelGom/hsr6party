@@ -497,6 +497,8 @@ body.adm #dAdm .box.wide{margin:0 auto;max-height:none;width:min(860px,100%)}
 .orow input{flex:1 1 180px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:#f5fbff;padding:0 18px;font-size:16px}
 .orow b{font-weight:500;color:#3d7fb0;font-size:14px}
 #dOcr{z-index:11}
+.ocrfirst{background:#fff6e0;color:#a06a10!important;border-radius:12px;padding:8px 12px;margin-top:12px!important}
+html.dk .ocrfirst{background:#3a2f18;color:#f3c66b!important}
 .btn.ph{background:linear-gradient(135deg,#7cc8f4,#4fa7e3);color:#fff;border-color:transparent}
 .box.ocrb{width:min(760px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column}
 #ocrBody{flex:1;overflow:auto;min-height:0}
@@ -535,7 +537,7 @@ html.dk .ocrmsg .bar{background:#1a2c45}
   <p class="ocrmsg" id="ocrMsg"></p>
   <div id="ocrBody"></div>
   <div id="ocrFoot" hidden>
-   <label class="ocrchk"><input type="checkbox" id="ocrOff"><span>사진에 없는 캐릭터는 <b>미보유</b>로 바꾸기</span></label>
+   <p class="ocrmsg ocrfirst" id="ocrFirst"></p>
    <div class="row"><button class="btn" data-close>취소</button><button class="btn main" id="ocrOk">적용</button></div>
   </div>
   <div class="row" id="ocrWait"><button class="btn" data-close>닫기</button></div>
@@ -668,7 +670,7 @@ let A=Array(NS).fill(0),NM=Array(6).fill("");
 const pname=i=>NM[i]||`파티 ${i+1}`;
 /* 보유 캐릭터: ORDER 순서의 비트로 코드에 저장. 새 캐릭터는 ORDER 끝에만 추가할 것 */
 const ORDER=RAW.map(r=>r[0]);
-let OFF=new Set(),ov="own",FR=-1;
+let OFF=new Set(),ov="own",FR=-1,PH=0;
 const isFr=(i,j)=>FR===i*S+j;
 const owned=id=>!OFF.has(id);
 const SPK=[["lucky","lk","행운","행운의 동행자","이번 주기 도전에서 비교적 강력한 버프를 받아요."],["free","fr","자유","자유로운 동행자","특수 규칙에 맞지 않아도 편성할 수 있고, 규칙의 영향을 받지 않아요."],["trial","tr","체험","체험 캐릭터","매 도전마다 제공돼요. 없는 캐릭터여도 편성할 수 있어요."]];
@@ -695,8 +697,8 @@ const clean=d=>{const o={cycle:String(d&&d.cycle||"").slice(0,40),period:String(
    tags:Array.isArray(x.tags)?x.tags.map(t=>String(t).slice(0,16)).filter(Boolean).slice(0,8):[],boss:String(x.boss||"").slice(0,120),note:String(x.note||"").slice(0,300)})}
  return o};
 const f={q:"",el:new Set(),pa:new Set(),r:0,g:"f",sp:""};
-try{const s=JSON.parse(localStorage.getItem("hsr6")||"null");if(s){if(Number.isInteger(s.FR)&&s.FR>=0&&s.FR<24)FR=s.FR;if(Array.isArray(s.OFF))OFF=new Set(s.OFF.filter(x=>BY[x]));else if(Array.isArray(s.OWN)&&s.OWN.length){const o=new Set(s.OWN);OFF=new Set(ORDER.filter(x=>!o.has(x)))}if(s.ov==="not")ov="not";if(Array.isArray(s.NM))NM=Array.from({length:6},(_,i)=>String(s.NM[i]||"").slice(0,12));if(Array.isArray(s.A)&&s.A.length===NS)A=s.A.map(v=>v>=0&&v<=N?v:0);if(Array.isArray(s.P)&&s.P.length===N)P=s.P.map(a=>a.map(x=>BY[x]?x:0));f.g=s.g||"f"}}catch(e){}
-const keep=()=>{try{localStorage.setItem("hsr6",JSON.stringify({P,A,NM,OFF:[...OFF],ov,FR,limit,g:f.g}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem("hsr6")||"null");if(s){if(Number.isInteger(s.FR)&&s.FR>=0&&s.FR<24)FR=s.FR;if(s.PH)PH=1;if(Array.isArray(s.OFF))OFF=new Set(s.OFF.filter(x=>BY[x]));else if(Array.isArray(s.OWN)&&s.OWN.length){const o=new Set(s.OWN);OFF=new Set(ORDER.filter(x=>!o.has(x)))}if(s.ov==="not")ov="not";if(Array.isArray(s.NM))NM=Array.from({length:6},(_,i)=>String(s.NM[i]||"").slice(0,12));if(Array.isArray(s.A)&&s.A.length===NS)A=s.A.map(v=>v>=0&&v<=N?v:0);if(Array.isArray(s.P)&&s.P.length===N)P=s.P.map(a=>a.map(x=>BY[x]?x:0));f.g=s.g||"f"}}catch(e){}
+const keep=()=>{try{localStorage.setItem("hsr6",JSON.stringify({P,A,NM,OFF:[...OFF],ov,FR,PH,limit,g:f.g}))}catch(e){}};
 const snap=()=>{hist.push(JSON.stringify({P,A,FR}));if(hist.length>80)hist.shift()};
 const uses=()=>{const u={};P.flat().forEach(id=>{if(id)u[id]=(u[id]||0)+1});return u};
 const frId=()=>FR>=0?P[Math.floor(FR/S)][FR%S]:0;
@@ -836,6 +838,7 @@ function drawOcr(){
  if(OCR.grp.has("mar"))h+=`<div class="ocrh">Mar. 7th<small>가진 걸 골라 주세요</small></div><div class="ocrch">${MAR().map(c=>`<button data-omar="${c.id}" aria-pressed="${OCR.mar.has(c.id)}"><img src="img/p_${c.p}.webp" alt="">${PATH[c.p]}</button>`).join("")}</div>`;
  h+=`<p class="ocrmsg" style="margin-top:12px">개척자는 누구나 가지고 있어서 따로 인식하지 않고 항상 보유로 둬요. 사진에서 빠진 캐릭터는 보유 캐릭터 창에서 직접 체크하면 돼요.</p>`;
  $("ocrBody").innerHTML=h;$("ocrFoot").hidden=false;$("ocrWait").hidden=true;
+ $("ocrFirst").innerHTML=PH?"찾은 캐릭터를 보유로 <b>추가</b>해요. 다른 캐릭터는 그대로 둬요.":"처음 불러오는 거라 <b>사진에 없는 캐릭터는 미보유</b>로 바꿔요. 스크린샷을 전부 한 번에 올렸는지 확인해 주세요.";
 }
 $("ocrBody").addEventListener("click",e=>{if(!OCR)return;OCR.no=OCR.no||new Set();
  const o=e.target.closest("[data-oo]"),t=e.target.closest("[data-otb]"),m=e.target.closest("[data-omar]");
@@ -847,7 +850,7 @@ $("ocrOk").addEventListener("click",()=>{if(!OCR)return;const no=OCR.no||new Set
  const yes=new Set([...OCR.ids].filter(id=>!no.has(id)));C.forEach(c=>{if(c.tb&&OCR.tb.has(c.p))yes.add(c.id)});OCR.mar.forEach(id=>yes.add(id));
  if(OCR.grp.has("tb"))C.forEach(c=>{if(c.tb&&!OCR.tb.has(c.p))no.add(c.id)});
  if(OCR.grp.has("mar"))MAR().forEach(c=>{if(!OCR.mar.has(c.id))no.add(c.id)});
- const off=$("ocrOff").checked;let a=0,b=0;
+ const off=!PH;PH=1;let a=0,b=0;
  C.forEach(c=>{if(yes.has(c.id)){if(OFF.delete(c.id))a++}else if(off&&!c.up&&!c.tb&&!OFF.has(c.id)){OFF.add(c.id);b++}});
  $("dOcr").classList.remove("open");drawOwn();drawGrid();drawOwnBtn();keep();
  toast(`보유 캐릭터를 반영했어요${off?` · 미보유로 바꾼 ${b}명`:""}`)});
