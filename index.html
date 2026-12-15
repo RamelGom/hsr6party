@@ -497,6 +497,7 @@ body.adm #dAdm .box.wide{margin:0 auto;max-height:none;width:min(860px,100%)}
 .orow input{flex:1 1 180px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:#f5fbff;padding:0 18px;font-size:16px}
 .orow b{font-weight:500;color:#3d7fb0;font-size:14px}
 #dOcr{z-index:11}
+.oc.fix{cursor:default}.oc.fix::after{content:"고정"!important;width:auto!important;padding:0 6px;border-radius:999px!important;font-size:10px!important;background:#8aa3c2!important}
 #dOwn.drop .box.own{outline:3px dashed #4fa7e3;outline-offset:-6px}
 .pcv{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:9px 14px;border-radius:14px;background:linear-gradient(135deg,#fff3c4,#ffe08a);border:2px solid #f5b942;color:#6b4a00;font-size:13.5px;font-weight:700;box-shadow:0 3px 10px rgba(245,185,66,.3)}
 .pcv b{background:#f08c00;color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;letter-spacing:.5px}
@@ -683,7 +684,9 @@ const pname=i=>NM[i]||`파티 ${i+1}`;
 const ORDER=RAW.map(r=>r[0]);
 let OFF=new Set(),ov="own",FR=-1,PH=0;
 const isFr=(i,j)=>FR===i*S+j;
-const owned=id=>!OFF.has(id);
+/* 4성·개척자는 항상 보유 (끌 수 없음) */
+const FIX=id=>{const c=BY[id];return !!c&&(c.r===4||c.tb)};
+const owned=id=>!OFF.has(id)||FIX(id);
 const SPK=[["lucky","lk","행운","행운의 동행자","이번 주기 도전에서 비교적 강력한 버프를 받아요."],["free","fr","자유","자유로운 동행자","특수 규칙에 맞지 않아도 편성할 수 있고, 규칙의 영향을 받지 않아요."],["trial","tr","체험","체험 캐릭터","매 도전마다 제공돼요. 없는 캐릭터여도 편성할 수 있어요."]];
 const inSp=(k,id)=>CFG[k].includes(id);
 const isBan=id=>CFG.ban.includes(id)&&!CFG.free.includes(id);
@@ -708,7 +711,7 @@ const clean=d=>{const o={cycle:String(d&&d.cycle||"").slice(0,40),period:String(
    tags:Array.isArray(x.tags)?x.tags.map(t=>String(t).slice(0,16)).filter(Boolean).slice(0,8):[],boss:String(x.boss||"").slice(0,120),note:String(x.note||"").slice(0,300)})}
  return o};
 const f={q:"",el:new Set(),pa:new Set(),r:0,g:"f",sp:""};
-try{const s=JSON.parse(localStorage.getItem("hsr6")||"null");if(s){if(Number.isInteger(s.FR)&&s.FR>=0&&s.FR<24)FR=s.FR;if(s.PH)PH=1;if(Array.isArray(s.OFF))OFF=new Set(s.OFF.filter(x=>BY[x]));else if(Array.isArray(s.OWN)&&s.OWN.length){const o=new Set(s.OWN);OFF=new Set(ORDER.filter(x=>!o.has(x)))}if(s.ov==="not")ov="not";if(Array.isArray(s.NM))NM=Array.from({length:6},(_,i)=>String(s.NM[i]||"").slice(0,12));if(Array.isArray(s.A)&&s.A.length===NS)A=s.A.map(v=>v>=0&&v<=N?v:0);if(Array.isArray(s.P)&&s.P.length===N)P=s.P.map(a=>a.map(x=>BY[x]?x:0));f.g=s.g||"f"}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("hsr6")||"null");if(s){if(Number.isInteger(s.FR)&&s.FR>=0&&s.FR<24)FR=s.FR;if(s.PH)PH=1;if(Array.isArray(s.OFF))OFF=new Set(s.OFF.filter(x=>BY[x]&&!FIX(x)));else if(Array.isArray(s.OWN)&&s.OWN.length){const o=new Set(s.OWN);OFF=new Set(ORDER.filter(x=>!o.has(x)))}if(s.ov==="not")ov="not";if(Array.isArray(s.NM))NM=Array.from({length:6},(_,i)=>String(s.NM[i]||"").slice(0,12));if(Array.isArray(s.A)&&s.A.length===NS)A=s.A.map(v=>v>=0&&v<=N?v:0);if(Array.isArray(s.P)&&s.P.length===N)P=s.P.map(a=>a.map(x=>BY[x]?x:0));f.g=s.g||"f"}}catch(e){}
 const keep=()=>{try{localStorage.setItem("hsr6",JSON.stringify({P,A,NM,OFF:[...OFF],ov,FR,PH,limit,g:f.g}))}catch(e){}};
 const snap=()=>{hist.push(JSON.stringify({P,A,FR}));if(hist.length>80)hist.shift()};
 const uses=()=>{const u={};P.flat().forEach(id=>{if(id)u[id]=(u[id]||0)+1});return u};
@@ -795,7 +798,7 @@ function drawOwnBtn(){document.querySelectorAll("#ownSeg [data-ov]").forEach(b=>
 function drawOwn(){
  const q=$("oq").value.trim().toLowerCase();
  const V=C.filter(c=>!c.tb||c.g===f.g);$("oCnt").textContent=`보유 ${V.filter(c=>owned(c.id)).length}/${V.length}`;
- $("ogrid").innerHTML=V.filter(c=>!q||c.n.toLowerCase().includes(q)).sort(sortC).map(c=>`<button class="oc${owned(c.id)?" on":""}" data-ow="${c.id}" aria-pressed="${owned(c.id)}"><div class="pic r${c.r}"><img class="c" src="img/${c.id}.webp" alt="" loading="lazy"></div><span>${esc(c.n)}${c.tb?(c.g==="m"?" (남)":" (여)"):""}</span></button>`).join("");
+ $("ogrid").innerHTML=V.filter(c=>!q||c.n.toLowerCase().includes(q)).sort(sortC).map(c=>`<button class="oc${owned(c.id)?" on":""}${FIX(c.id)?" fix":""}" data-ow="${c.id}" aria-pressed="${owned(c.id)}"${FIX(c.id)?` title="4성·개척자는 항상 보유예요"`:""}><div class="pic r${c.r}"><img class="c" src="img/${c.id}.webp" alt="" loading="lazy"></div><span>${esc(c.n)}${c.tb?(c.g==="m"?" (남)":" (여)"):""}</span></button>`).join("");
 }
 
 /* ===== 사진으로 보유 캐릭터 불러오기 (브라우저 안에서 글자 인식, 사진은 서버로 안 보냄) ===== */
@@ -900,12 +903,12 @@ $("ocrOk").addEventListener("click",()=>{if(!OCR)return;const no=OCR.no||new Set
  toast(`보유 캐릭터를 반영했어요${off?` · 미보유로 바꾼 ${b}명`:""}`)});
 
 $("openOwn").addEventListener("click",()=>{$("oq").value="";drawOwn();open("dOwn")});
-$("ogrid").addEventListener("click",e=>{const b=e.target.closest("[data-ow]");if(!b)return;const id=+b.dataset.ow;OFF.has(id)?OFF.delete(id):OFF.add(id);
- b.classList.toggle("on",owned(id));b.setAttribute("aria-pressed",owned(id));$("oCnt").textContent=`보유 ${C.length-OFF.size}/${C.length}`;keep()});
+$("ogrid").addEventListener("click",e=>{const b=e.target.closest("[data-ow]");if(!b)return;const id=+b.dataset.ow;if(FIX(id)){toast("4성·개척자는 항상 보유로 둬요");return}OFF.has(id)?OFF.delete(id):OFF.add(id);
+ b.classList.toggle("on",owned(id));b.setAttribute("aria-pressed",owned(id));{const V=C.filter(c=>!c.tb||c.g===f.g);$("oCnt").textContent=`보유 ${V.filter(c=>owned(c.id)).length}/${V.length}`}keep()});
 $("oq").addEventListener("input",drawOwn);
 const oSel=()=>{const q=$("oq").value.trim().toLowerCase();return C.filter(c=>!q||c.n.toLowerCase().includes(q))};
 $("oAll").addEventListener("click",()=>{oSel().forEach(c=>OFF.delete(c.id));drawOwn();keep()});
-$("oNone").addEventListener("click",()=>{oSel().forEach(c=>OFF.add(c.id));drawOwn();keep()});
+$("oNone").addEventListener("click",()=>{oSel().forEach(c=>{if(!FIX(c.id)&&!c.up)OFF.add(c.id)});drawOwn();keep()});
 $("dOwn").addEventListener("click",e=>{if(e.target===$("dOwn")||e.target.closest("[data-close]")){drawGrid();keep()}});
 $("ownSeg").addEventListener("click",e=>{const b=e.target.closest("[data-ov]");if(!b)return;ov=b.dataset.ov;drawGrid();keep();if(document.body.classList.contains("sheet"))shTitle()});
 function drawGrid(){drawOwnBtn();
