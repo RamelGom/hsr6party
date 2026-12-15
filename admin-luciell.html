@@ -693,7 +693,7 @@ function drawMap(){
   const[l,t]=pos[k],on=k===SS?" on":"",w=x.weak;
   const pt=A[k]?P[A[k]-1]:[],lid=pt[0]||pt.find(Boolean)||0,ld=monImg(k);
   const pf=A[k]?`<img class="lp" src="img/${lid||0}.webp" alt="" onerror="this.style.visibility='hidden'">`:"";
-  const wb=ld&&w.length?`<span class="wb">${elImg(w[0])}</span>`:"";
+  const wb="";
   const inner=x.type==="boss"?`<span class="tri">${ld?`<span class="tf">${ld}</span>`:`<span class="tw">${w.slice(0,2).map(elImg).join("")}</span>`}</span>${wb}`
    :x.type==="elite"?`<span class="sh0">${ld||(w.length?elImg(w[0]):"")}</span>${wb}`
    :`<span class="sh0">${ld||(w.length?elImg(w[0]).replace("<img","<img style=\"width:28px;height:28px\""):"")}</span>${wb}`;
