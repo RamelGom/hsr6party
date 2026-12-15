@@ -265,7 +265,7 @@ html.dk .shh b{color:#9fd3f7}
 .sh p{margin:0;color:var(--mute);font-size:14px}
 .mapbox{position:relative;border-radius:28px;overflow:hidden;background:radial-gradient(500px 220px at 80% 20%,#ffe1ec,transparent 70%),linear-gradient(120deg,#cfe8fb,#e6defc);box-shadow:var(--sh);border:1px solid #d6e4f6}
 .mapsc{overflow-x:auto;padding:10px 0}
-.mapin{position:relative;height:260px;margin:0 auto}
+.mapin{position:relative;height:300px;margin:0 auto}
 
 .mapin svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .nd{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:64px;height:64px}
@@ -284,6 +284,12 @@ html.dk .shh b{color:#9fd3f7}
 .tri .tw{position:relative;z-index:1;display:flex}
 .nd .lb{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:12px;font:400 14px/1 Jua,sans-serif;color:#4f7aa0;white-space:nowrap;display:flex;gap:4px;align-items:center}
 .nd .lb i{width:10px;height:10px;border-radius:50%}
+.nd .lb{flex-wrap:wrap;justify-content:center;max-width:110px;row-gap:3px}
+.nd .lb .lp{width:22px;height:22px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 1px 4px rgba(60,100,150,.35);background:#eaf4fc}
+.nd .lb .lpn{flex-basis:100%;text-align:center;font:700 11px/1.1 "Noto Sans KR",sans-serif;font-style:normal;color:var(--pc);text-shadow:0 0 3px #fff,0 0 3px #fff}
+html.dk .nd .lb .lpn{text-shadow:0 0 3px #000,0 0 3px #000}
+html.dk .nd .lb .lp{border-color:#16243a}
+.nd .ld.mon{background:#2a3550}
 .nd:hover .sh0{box-shadow:0 0 0 5px #ffffffaa}
 .nd.on .sh0{outline:3px solid #4fa7e3;outline-offset:6px}
 .nd.elite.on .sh0{outline-offset:5px}
@@ -667,32 +673,36 @@ const st=i=>{const l=A.map((v,k)=>v===i+1?SL[k]:0).filter(Boolean);return l.leng
 let SS=0;
 const pdot=p=>p?`<i style="background:${PC[p-1]}"></i>`:"";
 const elImg=e=>`<img src="img/e_${e}.webp" alt="${EL[e]}">`;
+/* 스테이지별 기본 적 (아이콘: 게임 에셋) */
+const MON=[["1013010","자동기계 그리즐리"],["1023010","작열의 배회자"],["3024010","아젠티"],["2013010","금인 수문장"],["3014020","기억 영역 밈 「무엇이 죽음으로 향하는가」"],["8013010","공허 유랑자·유린자"],["3024020","「스텔라론 헌터」 샘"],["5034010","타락한 신의 피·야불리"],["1004010","코콜리아"],["4064010","금혈 기억 정령·망각을 재정하는 형태"],["5014020","합금 메카아머·폼폼킹"],["2024010","풍요의 현록"],["3024030","죽음의 화근: 악몽의 곤충 재난"]];
+const monImg=k=>MON[k]?`<img class="ld mon" src="img/m_${MON[k][0]}.webp" alt="${esc(MON[k][1])}">`:"";
 function drawMap(){
  $("cyc").textContent=[CFG.cycle||"이번 주기",CFG.period].filter(Boolean).join(" · ");
  $("stInfo").textContent=cfgState==="loading"?"설정을 불러오는 중…":hasCfg?"스테이지를 누르면 약점·추천 파티·보스를 볼 수 있어요.":"관리자가 아직 이번 주기를 설정하지 않았어요. 파티 배정은 지금도 할 수 있어요.";
- const gap=124,pad=70,cy=118,X=i=>pad+i*gap,W=X(9)+110,pos={};
+ const gap=124,pad=70,cy=122,X=i=>pad+i*gap,W=X(9)+140,pos={};
  [0,1,2,3,4,5].forEach(k=>pos[k]=[X(k),cy]);pos[6]=[X(6),cy-64];pos[7]=[X(6),cy+64];pos[8]=[X(7),cy];pos[9]=[X(8),cy];
- const bx=X(9)+14;pos[10]=[bx,cy-40];pos[11]=[bx-40,cy+30];pos[12]=[bx+40,cy+30];
+ const bx=X(9)+30;pos[10]=[bx,cy-58];pos[11]=[bx-50,cy+34];pos[12]=[bx+50,cy+34];
  const L=(a,b)=>{const[x1,y1]=pos[a],[x2,y2]=pos[b];return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`};
- let ln=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[5,7],[6,8],[7,8],[8,9]].map(([a,b])=>L(a,b)).join("")+`<line x1="${X(8)}" y1="${cy}" x2="${bx-62}" y2="${cy}"/>`;
+ let ln=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[5,7],[6,8],[7,8],[8,9]].map(([a,b])=>L(a,b)).join("")+`<line x1="${X(8)}" y1="${cy}" x2="${bx-78}" y2="${cy}"/>`;
  const brOn=A[6]?6:A[7]?7:-1;
  const nodes=CFG.stages.slice(0,NV).map((x,k)=>{
   const[l,t]=pos[k],on=k===SS?" on":"",w=x.weak;
-  const pt=A[k]?P[A[k]-1]:[],lid=pt[0]||pt.find(Boolean)||0,ld=lid?`<img class="ld" src="img/${lid}.webp" alt="${esc(BY[lid].n)}">`:"";
+  const pt=A[k]?P[A[k]-1]:[],lid=pt[0]||pt.find(Boolean)||0,ld=monImg(k);
+  const pf=A[k]?`<img class="lp" src="img/${lid||0}.webp" alt="" onerror="this.style.visibility='hidden'">`:"";
   const wb=ld&&w.length?`<span class="wb">${elImg(w[0])}</span>`:"";
   const inner=x.type==="boss"?`<span class="tri">${ld?`<span class="tf">${ld}</span>`:`<span class="tw">${w.slice(0,2).map(elImg).join("")}</span>`}</span>${wb}`
    :x.type==="elite"?`<span class="sh0">${ld||(w.length?elImg(w[0]):"")}</span>${wb}`
    :`<span class="sh0">${ld||(w.length?elImg(w[0]).replace("<img","<img style=\"width:28px;height:28px\""):"")}</span>${wb}`;
   const dim=BR.includes(k)&&brOn>=0&&brOn!==k?" dim":"";
-  return `<button class="nd ${x.type}${on}${dim}" style="left:${l}px;top:${t}px" data-n="${k}" aria-label="스테이지 ${SLL(k)} ${TYPES[x.type]}">${inner}<span class="lb">${SL[k]}${pdot(A[k])}</span></button>`}).join("");
+  return `<button class="nd ${x.type}${on}${dim}" style="left:${l}px;top:${t}px" data-n="${k}" aria-label="스테이지 ${SLL(k)} ${TYPES[x.type]}">${inner}<span class="lb">${pf}${SL[k]}${A[k]?"":pdot(A[k])}${A[k]?`<em class="lpn" style="--pc:${PC[A[k]-1]}">${esc(pname(A[k]-1))}</em>`:""}</span></button>`}).join("");
  $("map").style.width=W+"px";
- $("map").innerHTML=`<svg viewBox="0 0 ${W} 260" aria-hidden="true"><g stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0.1 9" fill="none">${ln}</g></svg>${nodes}`;
+ $("map").innerHTML=`<svg viewBox="0 0 ${W} 300" aria-hidden="true"><g stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0.1 9" fill="none">${ln}</g></svg>${nodes}`;
  drawDet();drawOv();
 }
 function drawDet(){
  const k=SS,x=CFG.stages[k],p=A[k],pt=p?P[p-1]:[0,0,0,0],mem=pt.filter(Boolean).map(id=>BY[id]);
  const hit=x.weak.length?mem.filter(c=>x.weak.includes(c.e)).length:-1;
- const boss=x.boss.split(",").map(t=>t.trim()).filter(Boolean);
+ const boss=(x.boss||(MON[k]?MON[k][1]:"")).split(",").map(t=>t.trim()).filter(Boolean);
  $("det").innerHTML=`<div class="pane"><h3>${esc(x.name||`스테이지 ${SLL(k)}`)}<span class="kind ${x.type}">${TYPES[x.type]}</span></h3>
   ${BR.includes(k)?`<p class="brn">7번은 갈림길이에요. 위·아래 중 한 곳만 가면 되고, 파티를 넣으면 다른 갈래는 자동으로 비워져요.</p>`:BOSS.includes(k)?`<p class="brn bsn">10~12번 보스 스테이지에는 같은 파티를 두 번 넣을 수 없어요.</p>`:""}
   <dl class="dl"><dt>약점</dt><dd class="wk">${x.weak.length?x.weak.map(e=>`<span>${elImg(e)}${EL[e]}</span>`).join(""):`<span class="none">미설정</span>`}</dd>
