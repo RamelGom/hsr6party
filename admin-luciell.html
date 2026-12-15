@@ -648,6 +648,8 @@ const spOn=(k,id)=>inSp(k,id)&&!(k==="trial"&&owned(id));
 const spTags=id=>(UP.has(id)?`<i class="upc">예정</i>`:"")+SPK.filter(([k])=>spOn(k,id)).map(([k,c,t])=>`<i class="${c}">${t}</i>`).join("");
 const TYPES={normal:"일반",elite:"정예",boss:"보스"};
 const PRESET=["하이퍼캐리","추가 공격","지속 피해","격파","슈퍼 격파","환락","기억 정령","필살기","반격","디버프"];
+/* 기본 약점 (게임 데이터 기준). 관리자가 약점을 비워 두면 이걸 씀 */
+const MONW=[[],[],["Physical","Fire","Ice"],[],["Fire","Wind","Imaginary"],[],["Thunder","Quantum","Imaginary"],["Ice","Quantum","Imaginary"],["Fire","Thunder","Quantum"],["Physical","Ice","Imaginary"],["Fire","Thunder","Imaginary"],["Fire","Ice","Quantum"],["Physical","Fire","Wind"]];
 const blankStage=()=>({type:"normal",branch:false,name:"",weak:[],tags:[],boss:"",note:""});
 const DEF=["normal","normal","elite","normal","elite","normal","elite","elite","elite","elite","boss","boss","boss"];
 /* 노드 13개: 0~5=1~6, 6=7(위), 7=7(아래, 갈림길이라 둘 중 하나만), 8=8, 9=9, 10~12=10~12(보스) */
@@ -658,7 +660,7 @@ let CFG={cycle:"",period:"",trial:[],lucky:[],free:[],ban:[],stages:DEF.map(t=>(
 const ids=(v,m)=>Array.isArray(v)?[...new Set(v.map(Number).filter(x=>BY[x]))].slice(0,m):[];
 const clean=d=>{const o={cycle:String(d&&d.cycle||"").slice(0,40),period:String(d&&d.period||"").slice(0,60),trial:ids(d&&d.trial,4),lucky:ids(d&&d.lucky,30),free:ids(d&&d.free,30),ban:ids(d&&d.ban,60),stages:[]};
  for(let k=0;k<NS;k++){const x=(d&&Array.isArray(d.stages)&&d.stages[k])||{};
-  o.stages.push({type:TYPES[x.type]?x.type:DEF[k],name:String(x.name||"").slice(0,30),weak:Array.isArray(x.weak)?x.weak.filter(e=>EL[e]):[],
+  o.stages.push({type:TYPES[x.type]?x.type:DEF[k],name:String(x.name||"").slice(0,30),weak:(()=>{const w=Array.isArray(x.weak)?x.weak.filter(e=>EL[e]):[];return w.length?w:[...(MONW[k]||[])]})(),
    tags:Array.isArray(x.tags)?x.tags.map(t=>String(t).slice(0,16)).filter(Boolean).slice(0,8):[],boss:String(x.boss||"").slice(0,120),note:String(x.note||"").slice(0,300)})}
  return o};
 const f={q:"",el:new Set(),pa:new Set(),r:0,g:"f",sp:""};
