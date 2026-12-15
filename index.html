@@ -821,6 +821,7 @@ const faceScan=async file=>{
  for(let y=0;y<H;y++){let xx=0;while(xx<W){if(isC((y*W+xx)*4)&&!used.some(u=>y>=u[0]&&y<=u[1]&&xx>=u[2]&&xx<=u[3])){const st=xx;while(xx<W&&isC((y*W+xx)*4))xx++;
    if(xx-st>minRun&&xx-st<W*.45){bars.push([st,xx,y]);used.push([y,y+Math.max(8,(xx-st)*.1),st-4,xx+4])}}xx++}}
  if(bars.length<2)return null;
+ {const ws=bars.map(b=>b[1]-b[0]).sort((p,q)=>p-q),med=ws[ws.length>>1];for(const b of bars){const w=b[1]-b[0];if(w<med*.97&&b[0]+med<=W)b[1]=b[0]+med}}
  if(!FACES){const r=await fetch("ocr/faces.json");FACES=await r.json();FACES.t=FACES.t.map(([id,b])=>[id,Uint8Array.from(atob(b),ch=>ch.charCodeAt(0))])}
  const NW=FACES.w,NH=FACES.h,ids=new Set();let miss=0;
  for(const[x0,x1,y]of bars){const w=x1-x0,ph=Math.round(w*88/94),top=y-Math.round(w*118/94);if(top<0)continue;
