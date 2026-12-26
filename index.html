@@ -709,7 +709,7 @@ const N=8,S=4,BASE=6;
 let P=Array.from({length:N},()=>Array(S).fill(0));
 let sel=null,hist=[],limit=1;
 const NS=13,NV=13,PC=["#7cc4f0","#ff9db5","#a995ea","#6fd0ad","#ffbe6b","#8fa3f5","#e58ad4","#9fbf5a"];
-let A=Array(NS).fill(0),NM=Array(N).fill(""),SHOW=BASE,LAY="off",VW="party",EV="party",SHARED=null;
+let A=Array(NS).fill(0),NM=Array(N).fill(""),SHOW=BASE,LAY="off",VW="party",EV="party",SO="new",SHARED=null;
 /* 스테이지별로 직접 바꾼 멤버. null이면 배정한 파티 그대로 */
 let M=Array(NS).fill(null);
 /* 프리셋 3개: 스테이지 배정(A·M)만 번호별로 따로. 파티와 캐릭터는 같이 씀. 지금 보는 번호(PN)는 A·M에 있고 나머지는 PS에 보관 */
@@ -777,8 +777,8 @@ const clean=d=>{const o={cycle:String(d&&d.cycle||"").slice(0,40),period:String(
    tags:Array.isArray(x.tags)?x.tags.map(t=>String(t).slice(0,16)).filter(Boolean).slice(0,8):[],boss:String(x.boss||"").slice(0,120),note:String(x.note||"").slice(0,300)})}
  return o};
 const f={q:"",el:new Set(),pa:new Set(),r:0,g:"f",sp:""};
-try{const s=JSON.parse(localStorage.getItem("hsr6")||"null");if(s){if(Number.isInteger(s.FR)&&s.FR>=0&&s.FR<N*S)FR=s.FR;if(s.PH)PH=1;if(Array.isArray(s.OFF))OFF=new Set(s.OFF.filter(x=>BY[x]&&!FIX(x)));else if(Array.isArray(s.OWN)&&s.OWN.length){const o=new Set(s.OWN);OFF=new Set(ORDER.filter(x=>!o.has(x)))}if(s.ov==="not")ov="not";if(Array.isArray(s.NM))NM=Array.from({length:N},(_,i)=>String(s.NM[i]||"").slice(0,12));if(Array.isArray(s.A)&&s.A.length===NS)A=s.A.map(v=>v>=0&&v<=N?v:0);if(Array.isArray(s.P)&&s.P.length<=N)P=Array.from({length:N},(_,i)=>Array.from({length:S},(_,j)=>{const x=s.P[i]&&s.P[i][j];return BY[x]?x:0}));if(Array.isArray(s.M)&&s.M.length===NS)M=s.M.map(a=>Array.isArray(a)&&a.length===S?a.map(x=>BY[x]?x:0):null);if(s.SHOW>=BASE&&s.SHOW<=N)SHOW=s.SHOW;if(s.SPO===1)LAY="test";if(s.EV==="all")EV="all";if(Array.isArray(s.PS)){PS=PS.map((_,i)=>pFix(s.PS[i]));const o=s.PS.find(x=>x&&Array.isArray(x.P)&&x.P.flat().some(Boolean));if(o&&!P.flat().some(Boolean)){P=P.map((q,i)=>q.map((_,j)=>{const v=o.P[i]&&o.P[i][j];return BY[v]?v:0}));if(Array.isArray(o.NM))NM=NM.map((_,i)=>String(o.NM[i]||"").slice(0,12));if(Number.isInteger(o.FR))FR=o.FR;if(o.SHOW>=BASE&&o.SHOW<=N)SHOW=o.SHOW}}if(Number.isInteger(s.PN)&&s.PN>=0&&s.PN<NP)PN=s.PN;if(s.VW==="all")VW="all";f.g=s.g||"f"}}catch(e){}
-const keep=()=>{if(SHARED)return;try{localStorage.setItem("hsr6",JSON.stringify({P,A,M,NM,OFF:[...OFF],ov,FR,PH,limit,SHOW,SPO:LAY==="test"?1:0,VW,EV,g:f.g,PN,PS:PS.map((x,i)=>i===PN?null:x)}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem("hsr6")||"null");if(s){if(Number.isInteger(s.FR)&&s.FR>=0&&s.FR<N*S)FR=s.FR;if(s.PH)PH=1;if(Array.isArray(s.OFF))OFF=new Set(s.OFF.filter(x=>BY[x]&&!FIX(x)));else if(Array.isArray(s.OWN)&&s.OWN.length){const o=new Set(s.OWN);OFF=new Set(ORDER.filter(x=>!o.has(x)))}if(s.ov==="not")ov="not";if(Array.isArray(s.NM))NM=Array.from({length:N},(_,i)=>String(s.NM[i]||"").slice(0,12));if(Array.isArray(s.A)&&s.A.length===NS)A=s.A.map(v=>v>=0&&v<=N?v:0);if(Array.isArray(s.P)&&s.P.length<=N)P=Array.from({length:N},(_,i)=>Array.from({length:S},(_,j)=>{const x=s.P[i]&&s.P[i][j];return BY[x]?x:0}));if(Array.isArray(s.M)&&s.M.length===NS)M=s.M.map(a=>Array.isArray(a)&&a.length===S?a.map(x=>BY[x]?x:0):null);if(s.SHOW>=BASE&&s.SHOW<=N)SHOW=s.SHOW;if(s.SPO===1)LAY="test";if(s.EV==="all")EV="all";if(s.SO==="e"||s.SO==="p")SO=s.SO;if(Array.isArray(s.PS)){PS=PS.map((_,i)=>pFix(s.PS[i]));const o=s.PS.find(x=>x&&Array.isArray(x.P)&&x.P.flat().some(Boolean));if(o&&!P.flat().some(Boolean)){P=P.map((q,i)=>q.map((_,j)=>{const v=o.P[i]&&o.P[i][j];return BY[v]?v:0}));if(Array.isArray(o.NM))NM=NM.map((_,i)=>String(o.NM[i]||"").slice(0,12));if(Number.isInteger(o.FR))FR=o.FR;if(o.SHOW>=BASE&&o.SHOW<=N)SHOW=o.SHOW}}if(Number.isInteger(s.PN)&&s.PN>=0&&s.PN<NP)PN=s.PN;if(s.VW==="all")VW="all";f.g=s.g||"f"}}catch(e){}
+const keep=()=>{if(SHARED)return;try{localStorage.setItem("hsr6",JSON.stringify({P,A,M,NM,OFF:[...OFF],ov,FR,PH,limit,SHOW,SPO:LAY==="test"?1:0,VW,EV,SO,g:f.g,PN,PS:PS.map((x,i)=>i===PN?null:x)}))}catch(e){}};
 const snap=()=>{hist.push(JSON.stringify({P,A,M,FR,SHOW,PN,PS}));if(hist.length>80)hist.shift()};
 const uses=()=>{const u={};P.flat().forEach(id=>{if(id)u[id]=(u[id]||0)+1});return u};
 /* 내 파티에 들어간 개척자 (친구 칸, 제외할 칸 빼고) */
@@ -885,6 +885,10 @@ function drawChips(){drawG();
  drawSp();
  $("fPa").innerHTML=Object.entries(PATH).map(([k,v])=>`<button class="chip${f.pa.has(k)?" on":""}" data-pa="${k}" aria-pressed="${f.pa.has(k)}" title="${v}"><img src="img/p_${k}.webp" alt=""><span>${v}</span></button>`).join("");
 }
+/* 목록 정렬: 최신순 / 속성별 / 운명의 길별 (묶음 제목 포함) */
+const soBar=()=>`<div class="sob" data-gh="sort-${SO}"><span>정렬</span><div class="seg" role="group" aria-label="목록 정렬">${[["new","최신순"],["e","속성별"],["p","운명의 길별"]].map(([k,t])=>`<button data-so="${k}" aria-pressed="${SO===k}">${t}</button>`).join("")}</div></div>`;
+const soList=(list,html)=>soBar()+(SO==="new"?list.map(html).join(""):Object.entries(SO==="e"?EL:PATH).map(([k,t])=>{const l=list.filter(c=>c[SO]===k);return l.length?`<div class="gh" data-gh="${SO}-${k}">${k==="Unknown"?"":`<img src="img/${SO}_${k}.webp" alt="" class="${SO}">`}<b>${t}</b><small>${l.length}</small></div>`+l.map(html).join(""):""}).join(""));
+document.addEventListener("click",e=>{const b=e.target.closest("[data-so]");if(!b||b.dataset.so===SO)return;const ep=!!b.closest("#eGrid");SO=b.dataset.so;drawGrid();drawPool();$("grid").parentElement.scrollTop=0;$("eGrid").scrollTop=0;keep();const n=$(ep?"eGrid":"grid").querySelector(`[data-so="${SO}"]`);if(n)n.focus({preventScroll:true})});
 const sortC=(a,b)=>b.r-a.r||(REL[b.id]||0)-(REL[a.id]||0)||b.id-a.id;
 function drawOwnBtn(){document.querySelectorAll("#ownSeg [data-ov]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ov===ov));const vis=C.filter(c=>!c.tb||c.g===f.g),n=vis.filter(c=>usable(c.id)).length;document.querySelector('#ownSeg [data-ov="own"]').textContent=`보유중 ${n}`;document.querySelector('#ownSeg [data-ov="not"]').textContent=`미보유 ${vis.length-n}`}
 function drawOwn(){
@@ -1009,7 +1013,7 @@ $("dOwn").addEventListener("click",e=>{if(e.target===$("dOwn")||e.target.closest
 $("ownSeg").addEventListener("click",e=>{const b=e.target.closest("[data-ov]");if(!b)return;ov=b.dataset.ov;drawGrid();keep();if(document.body.classList.contains("sheet"))shTitle()});
 /* 목록을 통째로 다시 만들면 폰에서 스크롤이 맨 위로 튄다. 순서가 같으면 바뀐 카드만 고치고, 아니면 스크롤 위치를 되살린다 */
 const patchList=(box,html,at)=>{const t=document.createElement("template");t.innerHTML=html;const a=[...box.children],b=[...t.content.children];
- if(a.length&&a.length===b.length&&a.every((x,i)=>x.getAttribute(at)!==null&&x.getAttribute(at)===b[i].getAttribute(at))){
+ if(a.length&&a.length===b.length&&a.every((x,i)=>{const k=n=>n.getAttribute(at)??n.getAttribute("data-gh");return k(x)!==null&&k(x)===k(b[i])})){
   a.forEach((x,i)=>{const n=b[i];if(x._h===n.outerHTML)return;x._h=n.outerHTML;for(const q of[...x.attributes])if(!n.hasAttribute(q.name))x.removeAttribute(q.name);for(const q of n.attributes)if(x.getAttribute(q.name)!==q.value)x.setAttribute(q.name,q.value);if(x.innerHTML!==n.innerHTML)x.innerHTML=n.innerHTML});return true}
  b.forEach(n=>n._h=n.outerHTML);box.replaceChildren(...b);return false};
 const keepY=(el,fn)=>{const y=el.scrollTop;fn();if(el.scrollTop!==y)el.scrollTop=y};
@@ -1027,7 +1031,7 @@ function drawGrid(){drawOwnBtn();
  const fid=frId();$("frInfo").hidden=ov!=="fr";$("frInfo").textContent=fid?`친구 캐릭터는 하나만 데려올 수 있어요 · 지금 친구: ${BY[fid].n} (다른 캐릭터를 고르면 바뀌어요)`:"친구 캐릭터는 하나만 데려올 수 있어요. 고른 자리에 친구로 들어가요.";
  const PI={};P.forEach((pt,i)=>pt.forEach(id=>{if(id&&PI[id]==null)PI[id]=i}));
  const tbo=ov==="fr"?0:tbIn();
- const gh=list.length?list.map(c=>{const n=u[c.id]||0;const bn=isBan(c.id);const tbx=!n&&tbo&&c.tb&&c.id!==tbo;return `<button class="card${n?" used":""}${tbx?" tbx":""}${bn?" ban":""}" draggable="${!n&&!bn}" data-c="${c.id}" aria-label="${esc(c.n)}${bn?", 밴":n?`, ${n}회 사용 중`:""}">${card(c,bn?`<span class="bnb">밴</span>`:n?(c.id===fid?`<span class="frb">친구</span>`:`<span class="rb" style="--pc:${PC[PI[c.id]??0]}"></span>`):"")}</button>`}).join(""):`<p class="empty">${ov==="not"&&!OFF.size?"미보유 캐릭터가 없어요. 상단 ‘보유 캐릭터’에서 없는 캐릭터를 꺼 주세요.":"조건에 맞는 캐릭터가 없어요."}</p>`;
+ const gh=list.length?soList(list,c=>{const n=u[c.id]||0;const bn=isBan(c.id);const tbx=!n&&tbo&&c.tb&&c.id!==tbo;return `<button class="card${n?" used":""}${tbx?" tbx":""}${bn?" ban":""}" draggable="${!n&&!bn}" data-c="${c.id}" aria-label="${esc(c.n)}${bn?", 밴":n?`, ${n}회 사용 중`:""}">${card(c,bn?`<span class="bnb">밴</span>`:n?(c.id===fid?`<span class="frb">친구</span>`:`<span class="rb" style="--pc:${PC[PI[c.id]??0]}"></span>`):"")}</button>`}):`<p class="empty">${ov==="not"&&!OFF.size?"미보유 캐릭터가 없어요. 상단 ‘보유 캐릭터’에서 없는 캐릭터를 꺼 주세요.":"조건에 맞는 캐릭터가 없어요."}</p>`;
  keepY($("grid").parentElement,()=>patchList($("grid"),gh,"data-c"));
 }
 const fixShow=()=>{for(let i=N;i>SHOW;i--)if(P[i-1].some(Boolean)||A.includes(i)){SHOW=i;break}};
@@ -1336,7 +1340,7 @@ function drawPool(u=euses()){
  document.querySelectorAll("#evSeg [data-ev]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ev===EV));
  const cd=c=>{const l=u[c.id]||[],left=2-l.length;return `<div role="button" tabindex="0" draggable="true" class="ec${left<=0?" out":""}${here.includes(c.id)?" here":""}${w.includes(c.e)?" hit":""}" data-ec="${c.id}" aria-label="${esc(c.n)}, ${Math.max(0,left)}번 남음"><div class="pic r${c.r}"><img class="c" src="img/${c.id}.webp" alt="" loading="lazy"><img class="el" src="img/e_${c.e}.webp" alt="${EL[c.e]}">${c.id===fid?`<span class="frb">친구</span>`:""}</div><span class="pips" aria-hidden="true"><i class="${left>=1?"on":""}"></i><i class="${left>=2?"on":""}"></i></span><small>${l.length?l.map(k=>SL[k]).join("·")+"번":"안 씀"}</small></div>`};
  const srt=(a,b)=>((u[a.id]||[]).length>=2)-((u[b.id]||[]).length>=2)||(w.includes(b.e)-w.includes(a.e))||sortC(a,b);
- const eh=!ids.length?`<p class="empty">데려온 캐릭터가 없어요.</p>`:EV==="all"?ids.map(id=>BY[id]).sort(srt).map(cd).join(""):P.map((pt,i)=>pt.some(Boolean)?`<div class="epp" style="--pc:${PC[i]}"><h5 draggable="true" role="button" tabindex="0" data-ep="${i+1}" title="잡고 스테이지로 끌어가면 파티가 통째로 들어가요"><i class="dot" style="background:${PC[i]}"></i><span>${esc(pname(i))}</span><em aria-hidden="true">⠿</em></h5><div>${pt.filter(Boolean).map(id=>cd(BY[id])).join("")}</div></div>`:"").join("");$("eGrid").classList.toggle("pt",EV!=="all"&&ids.length>0);
+ const eh=!ids.length?`<p class="empty">데려온 캐릭터가 없어요.</p>`:EV==="all"?soList(ids.map(id=>BY[id]).sort(srt),cd):P.map((pt,i)=>pt.some(Boolean)?`<div class="epp" style="--pc:${PC[i]}"><h5 draggable="true" role="button" tabindex="0" data-ep="${i+1}" title="잡고 스테이지로 끌어가면 파티가 통째로 들어가요"><i class="dot" style="background:${PC[i]}"></i><span>${esc(pname(i))}</span><em aria-hidden="true">⠿</em></h5><div>${pt.filter(Boolean).map(id=>cd(BY[id])).join("")}</div></div>`:"").join("");$("eGrid").classList.toggle("pt",EV!=="all"&&ids.length>0);
  keepY($("eGrid"),()=>patchList($("eGrid"),eh,"data-ec"));
 }
 function openE(k,j){SS=k;esel=[k,j];drawEach();document.body.classList.add("esheet");
@@ -1743,6 +1747,12 @@ html.dk .chkb h4.bad{color:#ff9ab0}html.dk .chkb h4.tip{color:#9fd3f7}html.dk .c
  .pbar{gap:6px}.pbar>span:first-child{display:none}.pget{gap:4px}.pget .btn{padding:0 8px;font-size:12px}
 }
 @media (min-width:900px){#dMnu{display:none!important}}
+.sob,.gh{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+.sob>span{font-size:13px;color:var(--mute)}.sob .seg{box-shadow:none}.sob .seg button{min-height:32px;padding:0 12px;font-size:13px;min-width:0;white-space:nowrap}
+.gh{margin:8px 0 -2px;padding-bottom:5px;border-bottom:1.5px solid var(--line);color:#3a6f9c;font-size:16px}.gh b{font:400 17px/1.2 Jua,"Noto Sans KR",sans-serif}.gh small{font-size:12.5px;color:var(--mute)}
+.gh img{width:26px;height:26px}.gh img.p{border-radius:50%;background:#4f84b3;padding:3px}
+html.dk .gh{color:#9fd3f7}
+@media (max-width:899px){.gh{margin-top:6px}.gh b{font-size:15.5px}.gh img{width:23px;height:23px}.sob .seg button{padding:0 11px}}
 </style>
 
 
