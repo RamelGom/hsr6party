@@ -629,7 +629,7 @@ html.dk .ovc span{background:#132036;border-color:#2c4566}
 .ovf{text-align:center;font-size:11px;color:var(--mute);margin-top:10px}
 @media (max-width:380px){.ovc{grid-template-columns:repeat(4,50px)}.ovc span{width:50px;height:50px}}
 </style>
-<div class="dlg" id="dSpo" role="dialog" aria-modal="true" aria-labelledby="tSpoT"><div class="box"><h3 id="tSpoT">스포일러를 볼까요?</h3><p>가려 둔 신규 보스의 이름과 그림이 보여요. 테스트 서버 정보라 정식 출시 때 바뀔 수 있어요.</p><div class="row"><button class="btn" data-close>안 볼래요</button><button class="btn main" id="spoOk">스포 O로 보기</button></div></div></div>
+<div class="dlg" id="dSpo" role="dialog" aria-modal="true" aria-labelledby="tSpoT"><div class="box"><h3 id="tSpoT">스포일러를 볼까요?</h3><p>가려 둔 신규 보스의 이름과 그림, 역격파 추천이 보여요. 테스트 서버 정보라 정식 출시 때 바뀔 수 있어요.</p><div class="row"><button class="btn" data-close>안 볼래요</button><button class="btn main" id="spoOk">스포 O로 보기</button></div></div></div>
 <div class="dlg" id="dChk" role="dialog" aria-modal="true" aria-labelledby="tChkT"><div class="box chkb"><h3 id="tChkT">편성 점검</h3><div id="chkBody"></div><div class="row"><button class="btn main" data-close>닫기</button></div></div></div>
 <div class="dlg" id="dImg" role="dialog" aria-modal="true" aria-labelledby="tImgT"><div class="box imgb"><h3 id="tImgT">이미지 저장</h3><p id="imgMsg">만드는 중…</p><img id="imgOut" alt="편성 이미지" hidden><div class="row"><button class="btn" data-close>닫기</button><button class="btn main" id="imgDl">저장하기</button></div></div></div>
 <div class="dlg" id="dLnk" role="dialog" aria-modal="true" aria-labelledby="tLnkT"><div class="box"><h3 id="tLnkT">링크 공유</h3><p>이 주소를 열면 지금 편성을 프리셋 1·2·3번까지 그대로 볼 수 있어요. 보유 캐릭터 정보는 담기지 않아요.</p><textarea id="lnk" readonly></textarea><div class="msg" id="lnkMsg"></div><div class="row"><button class="btn" data-close>닫기</button><button class="btn main" id="lnkCp">링크 복사</button></div></div></div>
@@ -754,8 +754,12 @@ const hid=k=>isC1()&&LAY!=="test"&&NEWB.includes(k);
 const wk=k=>{const w=CFG.stages[k].weak;return w.length?w:((lay()==="test"?MONW2:MONW)[k]||[])};
 const mon=k=>hid(k)?["elite","신규 보스 (스포)"]:(lay()==="test"?MON2:MON)[k];
 const bname=k=>hid(k)?mon(k)[1]:CFG.stages[k].boss||mon(k)[1];
-const recT=k=>CFG.stages[k].tags.length?CFG.stages[k].tags:lay()==="test"?REC[k][0]:[];
-const effT=k=>REC[k][2];
+const recA=k=>CFG.stages[k].tags.length?CFG.stages[k].tags:lay()==="test"?REC[k][0]:[];
+/* 스포 X: 아직 안 나온 역격파(역시간 피해)와 종말 에너지도 가림 */
+const SPW=/역격파|역시간|종말 에너지/,noSp=()=>LAY!=="test";
+const recT=k=>noSp()?recA(k).filter(t=>!SPW.test(t)):recA(k);
+const recH=k=>noSp()&&recA(k).some(t=>SPW.test(t));
+const effT=k=>noSp()?REC[k][2].split(/(?<=\.) /).filter(t=>!SPW.test(t)).join(" ").replace(/^대신 /,""):REC[k][2];
 const lkLv=id=>lay()==="test"&&LUCK[id]?LUCK[id][0]:0;
 /* 역할: 게임 분류 (1 딜러, 2 보조, 3 생존) */
 const RS=new Set([1001,1104,1105,1110,1203,1208,1211,1217,1222,1301,1304,1409,1414,1503,8003,8004]),RA=new Set([1004,1006,1009,1101,1106,1112,1202,1207,1215,1218,1224,1225,1303,1306,1307,1309,1312,1313,1321,1403,1406,1412,1413,1415,1501,1502,1504,1507,1511,1512,8005,8006,8007,8008,8009,8010,8011,8012,9002,9004]);
@@ -836,7 +840,7 @@ function drawDet(){
   ${BR.includes(k)?`<p class="brn">7번은 갈림길이에요. 위·아래 중 한 곳만 가면 되고, 파티를 넣으면 다른 갈래는 자동으로 비워져요.</p>`:BOSS.includes(k)?`<p class="brn bsn">10~12번 보스 스테이지에는 같은 파티를 두 번 넣을 수 없어요.</p>`:""}
   <dl class="dl"><dt>약점</dt><dd class="wk">${w.length?w.map(e=>`<span>${elImg(e)}${EL[e]}</span>`).join(""):`<span class="none">미설정</span>`}</dd>
   ${T?`<dt>기본 별</dt><dd class="gl"><i class="gs"></i>${GOAL[k][0]}</dd><dt>특별 목표</dt><dd class="gl"><i class="gd"></i>${GOAL[k][1]}</dd>`:""}
-  <dt>추천</dt><dd class="tags">${recT(k).length?recT(k).map(t=>`<span class="tag">${esc(t)}</span>`).join(""):`<span class="none">미설정</span>`}</dd>
+  <dt>추천</dt><dd class="tags">${recT(k).length?recT(k).map(t=>`<span class="tag">${esc(t)}</span>`).join(""):recH(k)?"":`<span class="none">미설정</span>`}${recH(k)?`<button class="lkbtn" data-totest>${recT(k).length?"스포 추천 1개 더 있어요 · 보기":"스포라 가려 뒀어요 · 보기"}</button>`:""}</dd>
   ${T&&effT(k)?`<dt>효과</dt><dd>${effT(k)}</dd>`:""}
   <dt>보스·적</dt><dd>${hid(k)?`<button class="lkbtn" data-totest>신규 보스라 가려 뒀어요 · 보기</button>`:boss.length?esc(boss.join(", ")):`<span class="none">미설정</span>`}</dd>
   ${x.note?`<dt>메모</dt><dd>${esc(x.note)}</dd>`:""}</dl>${T?`<p class="tsn">테섭 v1 기준이라 정식 출시 때 바뀔 수 있어요.</p>`:""}${M[k]?`<p class="brn">‘스테이지별 편성’에서 직접 고른 네 명이 나가요. 아래에서 파티를 고르면 그 파티로 바뀌어요.</p>`:""}</div>
@@ -1316,7 +1320,7 @@ function drawEach(){
  const u=euses(),n=roster(),ks=EK();
  $("eInfo").innerHTML=n?`${mob()?"자리를 누른 뒤 캐릭터나 파티 이름을 누르면 들어가요.":"파티 이름을 잡고 스테이지로 끌어가면 통째로, 캐릭터를 잡고 칸에 끌어가면 한 명만 들어가요."} 한 캐릭터는 <b>최대 2번</b> 나갈 수 있어요.`:`먼저 ‘파티 편성’에서 데려갈 캐릭터를 넣어 주세요.`;
  $("eList").innerHTML=ks.map(k=>{const a=mem4(k),w=wk(k),T=lay()==="test",p=A[k];
-  return `<div class="es ${CFG.stages[k].type}${esel&&esel[0]===k?" on":""}" data-es="${k}"><div class="esh"><b>${SL[k]}</b>${monImg(k)}<div class="esn"><strong>${esc(bname(k))}</strong><small>${w.map(elImg).join("")}${T?`<span>${esc(recT(k).join("·"))} 추천</span>`:""}</small></div>
+  return `<div class="es ${CFG.stages[k].type}${esel&&esel[0]===k?" on":""}" data-es="${k}"><div class="esh"><b>${SL[k]}</b>${monImg(k)}<div class="esn"><strong>${esc(bname(k))}</strong><small>${w.map(elImg).join("")}${T&&recT(k).length?`<span>${esc(recT(k).join("·"))} 추천</span>`:T&&recH(k)?`<span>추천 (스포)</span>`:""}</small></div>
    ${BR.includes(k)?`<div class="seg esb" role="group" aria-label="7번 갈래"><button data-br="6" aria-pressed="${k===6}">위</button><button data-br="7" aria-pressed="${k===7}">아래</button></div>`:""}</div>
    ${T?`<p class="esg"><i class="gs"></i>${GOAL[k][0]}<i class="gd"></i>${GOAL[k][1]}</p>`:""}
    <div class="esl">${a.map((id,j)=>{const c=BY[id],on=esel&&esel[0]===k&&esel[1]===j;return `<div class="est${on?" sel":""}${c?" full":""}${c&&(u[id]||[]).length>2?" ovr3":""}" role="button" tabindex="0" draggable="${!!c}" data-e="${k}-${j}" aria-label="스테이지 ${SLL(k)} ${j+1}번 ${c?esc(c.n):"빈 자리"}">${c?`<img src="img/${id}.webp" alt="" draggable="false"><button class="esx" data-ex="${k}-${j}" aria-label="빼기">×</button>`:`<em>+</em>`}</div>`}).join("")}</div>
@@ -1390,7 +1394,7 @@ $("ePool").addEventListener("dragover",e=>{if(edrag&&edrag.from)e.preventDefault
 $("ePool").addEventListener("drop",e=>{if(!edrag||!edrag.from)return;e.preventDefault();const[k,j]=edrag.from,a=[...mem4(k)];edrag=null;a[j]=0;setE(k,a);doneE()});
 
 /* ===== 스포일러 O/X (처음에는 항상 X) ===== */
-$("laySeg").addEventListener("click",e=>{const b=e.target.closest("[data-lay]");if(!b||b.dataset.lay===LAY)return;if(b.dataset.lay==="test")open("dSpo");else{LAY="off";all();toast("신규 보스를 가렸어요")}});
+$("laySeg").addEventListener("click",e=>{const b=e.target.closest("[data-lay]");if(!b||b.dataset.lay===LAY)return;if(b.dataset.lay==="test")open("dSpo");else{LAY="off";all();toast("신규 보스와 역격파를 가렸어요")}});
 $("spoOk").addEventListener("click",()=>{LAY="test";$("dSpo").classList.remove("open");all()});
 $("evSeg").addEventListener("click",e=>{const b=e.target.closest("[data-ev]");if(b){EV=b.dataset.ev;drawPool();keep()}});
 /* ===== 편성 점검 ===== */
@@ -1453,7 +1457,7 @@ async function makeImg(){
  ks.forEach((k,q)=>{const X=pad+(q%3)*(sw+g),Y=sy+Math.floor(q/3)*(shh+g),bs=CFG.stages[k].type==="boss";x.fillStyle=K.c;rr(X,Y,sw,shh,18);x.fill();x.strokeStyle=bs?"#ff9fb3":K.l;x.lineWidth=bs?2:1;x.stroke();
   x.save();x.beginPath();x.arc(X+34,Y+32,19,0,7);x.clip();x.fillStyle="#2a3550";x.fillRect(X+15,Y+13,38,38);if(mi[k])x.drawImage(mi[k],X+15,Y+13,38,38);x.restore();
   x.fillStyle=K.h;F(400,22,'Jua,sans-serif');x.fillText(SL[k],X+62,Y+24);const nw=x.measureText(SL[k]).width;F(500,13.5);x.fillStyle=K.t;x.fillText(fit(bname(k),sw-84-nw),X+70+nw,Y+24);
-  F(400,12.5);x.fillStyle=K.m;x.fillText(fit((fa?"":(A[k]?pname(A[k]-1):mem4(k).filter(Boolean).length+"명")+(M[k]&&A[k]?" (바꿈)":"")+(lay()==="test"?" · ":""))+(lay()==="test"?`${recT(k).join("·")} 추천`:""),sw-78),X+62,Y+45);
+  F(400,12.5);x.fillStyle=K.m;x.fillText(fit((fa?"":(A[k]?pname(A[k]-1):mem4(k).filter(Boolean).length+"명")+(M[k]&&A[k]?" (바꿈)":"")+(lay()==="test"&&recT(k).length?" · ":""))+(lay()==="test"&&recT(k).length?`${recT(k).join("·")} 추천`:""),sw-78),X+62,Y+45);
   const s=72,gp=(sw-28-s*4)/3;mem4(k).forEach((id,j)=>face(id,X+14+j*(s+gp),Y+64,s))});
  F(400,14);x.fillStyle=K.m;x.textAlign="center";x.fillText("snownyang05.com · 비공식 팬사이트",W/2,H-26);
  return new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error("blob")),"image/png"))}
