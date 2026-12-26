@@ -929,14 +929,17 @@ const faceScan=async file=>{
  if(!FACES){const r=await fetch("ocr/faces.json");FACES=await r.json();FACES.t=FACES.t.map(([id,b])=>[id,Uint8Array.from(atob(b),ch=>ch.charCodeAt(0))])}
  const NW=FACES.w,NH=FACES.h,ids=new Set();let miss=0;
  for(const[x0,x1,y]of bars){const w=x1-x0,ph=Math.round(w*88/94),top=y-Math.round(w*118/94);if(top<0)continue;
-  const f=new Float32Array(NW*NH*3);
-  for(let cy=0;cy<NH;cy++)for(let cx=0;cx<NW;cx++){const sx0=Math.floor(x0+cx*w/NW),sx1=Math.max(sx0+1,Math.floor(x0+(cx+1)*w/NW)),sy0=Math.floor(top+cy*ph/NH),sy1=Math.max(sy0+1,Math.floor(top+(cy+1)*ph/NH));
-   let r=0,g=0,b=0,n=0;for(let yy=sy0;yy<sy1;yy++)for(let xq=sx0;xq<sx1;xq++){const i=(yy*W+xq)*4;r+=d[i];g+=d[i+1];b+=d[i+2];n++}
-   const o=(cy*NW+cx)*3;f[o]=r/n;f[o+1]=g/n;f[o+2]=b/n}
-  let b1=1e18,b2=1e18,bid=0;
-  for(const[id,t]of FACES.t){let s=0,m=0;for(let cy=0;cy<NH;cy++)for(let cx=0;cx<NW;cx++){if(cy<6&&(cx<5||cx>=NW-5))continue;const k=cy*NW+cx,al=t[k*4+3]/255;if(!al)continue;const o=k*3,dr=f[o]-t[k*4],dg=f[o+1]-t[k*4+1],db=f[o+2]-t[k*4+2];s+=(dr*dr+dg*dg+db*db)*al;m+=al}
-   const v=s/Math.max(m,1);if(v<b1){if(bid!==id)b2=b1;b1=v;bid=id}else if(v<b2&&id!==bid)b2=v}
-  if(b1<2000||b1/b2<.8)ids.add(bid);else miss++}
+  /* 카드 위치가 조금 어긋나도 맞도록 몇 군데로 옮겨 가며 비교하고, 캐릭터마다 가장 잘 맞는 값을 씀 */
+  const bst=new Map();
+  for(const dy of[0,-.05,-.025,.025,.05])for(const dx of[0,-.02,.02]){
+   const f=new Float32Array(NW*NH*3),ox=x0+dx*w,oy=top+dy*w;
+   for(let cy=0;cy<NH;cy++)for(let cx=0;cx<NW;cx++){const sx0=Math.max(0,Math.floor(ox+cx*w/NW)),sx1=Math.min(W,Math.max(sx0+1,Math.floor(ox+(cx+1)*w/NW))),sy0=Math.max(0,Math.floor(oy+cy*ph/NH)),sy1=Math.min(H,Math.max(sy0+1,Math.floor(oy+(cy+1)*ph/NH)));
+    let r=0,g=0,b=0,n=0;for(let yy=sy0;yy<sy1;yy++)for(let xq=sx0;xq<sx1;xq++){const i=(yy*W+xq)*4;r+=d[i];g+=d[i+1];b+=d[i+2];n++}
+    n=n||1;const o=(cy*NW+cx)*3;f[o]=r/n;f[o+1]=g/n;f[o+2]=b/n}
+   for(const[id,t]of FACES.t){let s=0,m=0;for(let cy=0;cy<NH;cy++)for(let cx=0;cx<NW;cx++){if(cy<6&&(cx<5||cx>=NW-5))continue;const k=cy*NW+cx,al=t[k*4+3]/255;if(!al)continue;const o=k*3,dr=f[o]-t[k*4],dg=f[o+1]-t[k*4+1],db=f[o+2]-t[k*4+2];s+=(dr*dr+dg*dg+db*db)*al;m+=al}
+    const v=s/Math.max(m,1);if(!(bst.get(id)<=v))bst.set(id,v)}}
+  let b1=1e18,b2=1e18,bid=0;for(const[id,v]of bst)if(v<b1){b2=b1;b1=v;bid=id}else if(v<b2)b2=v;
+  if(b1<2000||b1/b2<.8){if(bid<8000)ids.add(bid)}else miss++}
  return{ids,miss};
 };
 const ocrSay=(t,p)=>{$("ocrMsg").innerHTML=t+(p!=null?`<span class="bar"><i style="width:${Math.round(p*100)}%"></i></span>`:"")};
@@ -975,7 +978,7 @@ function drawOcr(){
  let h=`<div class="ocrh">찾은 캐릭터<small>눌러서 빼기/넣기</small></div><div class="ogrid">${list.map(c=>`<button class="oc${OCR.ids.has(c.id)&&!OCR.no?.has(c.id)?" on":""}" data-oo="${c.id}"><div class="pic r${c.r}"><img class="c" src="img/${c.id}.webp" alt=""></div><span>${esc(c.n)}</span></button>`).join("")}</div>`;
  if(OCR.grp.has("tb"))h+=`<div class="ocrh">개척자<small>사진만으로는 운명의 길을 알 수 없어요. 가진 걸 골라 주세요</small></div><div class="ocrch">${TBP().map(p=>`<button data-otb="${p}" aria-pressed="${OCR.tb.has(p)}"><img src="img/p_${p}.webp" alt="">${PATH[p]}</button>`).join("")}</div>`;
  if(OCR.grp.has("mar"))h+=`<div class="ocrh">Mar. 7th<small>가진 걸 골라 주세요</small></div><div class="ocrch">${MAR().map(c=>`<button data-omar="${c.id}" aria-pressed="${OCR.mar.has(c.id)}"><img src="img/p_${c.p}.webp" alt="">${PATH[c.p]}</button>`).join("")}</div>`;
- if(OCR.fmiss)h+=`<p class="ocrmsg" style="margin-top:12px">게임 화면에서 알아보지 못한 카드가 ${OCR.fmiss}장 있어요. (개척자·스킨·출시 예정 캐릭터일 수 있어요)</p>`;
+ if(OCR.fmiss)h+=`<p class="ocrmsg" style="margin-top:12px">게임 화면에서 알아보지 못한 카드가 ${OCR.fmiss}장 있어요. (출시 예정 캐릭터이거나 카드가 가려졌을 수 있어요)</p>`;
  h+=`<p class="ocrmsg" style="margin-top:12px">개척자와 4성 캐릭터는 항상 보유로 둬요. 사진에서 빠진 캐릭터는 보유 캐릭터 창에서 직접 체크하면 돼요.</p>`;
  $("ocrBody").innerHTML=h;$("ocrFoot").hidden=false;$("ocrWait").hidden=true;
  $("ocrFirst").innerHTML=PH?"찾은 캐릭터를 보유로 <b>추가</b>해요. 다른 캐릭터는 그대로 둬요.":"처음 불러오는 거라 <b>사진에 없는 캐릭터는 미보유</b>로 바꿔요. 스크린샷을 전부 한 번에 올렸는지 확인해 주세요.";
