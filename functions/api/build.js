@@ -59,7 +59,7 @@ export async function onRequestPost({ request, env }) {
   const id = String(b.id || "").trim(), pin = String(b.pin || ""), code = String(b.code || "");
   if (!ID_RE.test(id)) return J({ error: "아이디는 한글·영문·숫자·_·- 로 2~20자예요" }, 400);
   if (!PW_RE.test(pin)) return J({ error: "비밀번호는 영문·숫자로 4~12자예요" }, 400);
-  if (!/^HSR\d-/.test(code) || code.length > 2000) return J({ error: "편성 데이터가 올바르지 않아요" }, 400);
+  if (!/^HSR\d-/.test(code) || code.length > 3000) return J({ error: "편성 데이터가 올바르지 않아요" }, 400);
   await init(env.DB);
   const now = Date.now(), k = key(id);
   const row = await env.DB.prepare("SELECT salt, hash, fails, lock_until FROM builds WHERE id = ?").bind(k).first();
