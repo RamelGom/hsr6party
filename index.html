@@ -1797,12 +1797,17 @@ async function makeImg(){
  F(400,14);x.fillStyle=K.m;x.textAlign="center";x.fillText("snownyang05.com · 비공식 팬사이트",W/2,H-26);
  return new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error("blob")),"image/png"))}
 $("tImg").addEventListener("click",async()=>{if(!P.flat().some(Boolean)){toast("편성된 캐릭터가 없어요");return}
- $("imgMsg").textContent="만드는 중…";$("imgOut").hidden=true;$("imgDl").disabled=true;imgBlob=null;open("dImg");
- try{imgBlob=await makeImg();const rd=new FileReader();rd.onload=()=>{$("imgOut").src=rd.result;$("imgOut").hidden=false};rd.readAsDataURL(imgBlob);$("imgMsg").textContent=mob()?"‘저장하기’를 누르거나 그림을 길게 눌러 저장하세요.":"‘저장하기’를 누르면 PNG 파일로 받아요.";$("imgDl").disabled=false}
+ $("imgMsg").textContent="만드는 중…";$("imgOut").hidden=true;$("imgDl").textContent="저장하기";$("imgDl").disabled=true;imgBlob=null;open("dImg");
+ try{imgBlob=await makeImg();const rd=new FileReader();rd.onload=()=>{$("imgOut").src=rd.result;$("imgOut").hidden=false};rd.readAsDataURL(imgBlob);$("imgDl").disabled=false;
+  if(inApp())$("imgMsg").textContent="앱 안에서 열면 바로 저장이 안 될 수 있어요. 그림을 길게 눌러 저장하거나, 크롬·사파리로 열어 주세요.";
+  else if(iosD()){saveImg();$("imgMsg").textContent="‘다운로드’를 누르면 파일 앱에 저장돼요. 사진 앱에 넣으려면 아래 그림을 길게 누르고 ‘사진 앱에 저장’을 고르세요.";$("imgDl").textContent="다시 저장"}
+  else{saveImg();$("imgMsg").textContent=mob()?"저장했어요. 갤러리나 다운로드 폴더에서 볼 수 있어요.":"저장했어요. 다운로드 폴더를 확인해 주세요.";$("imgDl").textContent="다시 저장"}}
  catch(e){$("imgMsg").textContent="이미지를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요."}});
-$("imgDl").addEventListener("click",async()=>{if(!imgBlob)return;const name="아집의 기묘한 여정 편성.png",fl=new File([imgBlob],name,{type:"image/png"});
- if(mob()&&navigator.canShare&&navigator.canShare({files:[fl]})){try{await navigator.share({files:[fl]});return}catch(e){if(e&&e.name==="AbortError")return}}
- const a=document.createElement("a");a.href=URL.createObjectURL(imgBlob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)});
+/* 공유 창 없이 모두 바로 파일로 저장. 아이폰은 파일 앱에 저장되므로 사진 앱에 넣는 길을 따로 안내 */
+const iosD=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,inApp=()=>/KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\/|; wv\)/i.test(navigator.userAgent);
+const saveImg=()=>{if(!imgBlob)return;const name="아집의 기묘한 여정 편성.png";
+ const a=document.createElement("a");a.href=URL.createObjectURL(imgBlob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)};
+$("imgDl").addEventListener("click",saveImg);
 
 drawChips();
 if(!sel)sel=next(-1,S-1);
